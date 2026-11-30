@@ -61,7 +61,8 @@ Removed dependency versions:
 
 ### Heart
 
-
+- [#606](https://github.com/Chaste/Chaste/pull/606) Allows historic texttest-style acceptance tests to be run without error.
+  
 ### Cell Based
 
 - [#513](https://github.com/Chaste/Chaste/pull/513) The cell-based force hierarchy has been refactored. `GeneralisedLinearSpringForce`, `RepulsionForce` and `DifferentialAdhesionGeneralisedLinearSpringForce` are removed in favour of dedicated classes that work across both mesh-based and node-based populations:
