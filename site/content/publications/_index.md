@@ -27,7 +27,7 @@ Here is a list of preprints and peer-reviewed publications that have used Chaste
 1. Drozdowski et al. 2026. Cell bulging and extrusion in a three-dimensional bubbly vertex model for curved epithelial sheets. Physical Review X 16:021023. doi:[10.1103/x82g-cq7n](https://doi.org/10.1103/x82g-cq7n)
 1. Fan et al. 2026. Exploring the relationship between vascular remodelling and tumour growth using agent-based modelling. PLOS Computational Biology 22(5):e1012967. doi:[10.1371/journal.pcbi.1012967](https://doi.org/10.1371/journal.pcbi.1012967)
 1. Leach et al. 2026. GPU acceleration of cell-based simulations in Chaste using FLAME GPU 2. bioRxiv preprint. doi:[10.64898/2026.01.13.699201](https://doi.org/10.64898/2026.01.13.699201)
-1. Kim et al. 2026. Effect of airway constriction on ventilation inhomogeneity: multiple-breath washout indices and intrapulmonary reverse flow. Respir Res 27:273. doi:[10.1186/s12931-026-03695-2](https://10.1186/s12931-026-03695-2)
+1. Kim et al. 2026. Effect of airway constriction on ventilation inhomogeneity: multiple-breath washout indices and intrapulmonary reverse flow. Respir Res 27:273. doi:[10.1186/s12931-026-03695-2](https://doi.org/10.1186/s12931-026-03695-2)
 
 ### 2025
 
