@@ -3,7 +3,13 @@ title : "Cardiac Chaste"
 draft: false
 images: []
 toc: true
+layout: "single"
 ---
+
+{{< callout context="tip" title="Model types and equations" icon="outline/math-function" >}}
+For a description of the mathematical models that Cardiac Chaste can solve, with
+their equations, see [Models and equations](#models-and-equations) below.
+{{< /callout >}}
 
 ## Introduction and aims
 
@@ -33,12 +39,38 @@ We expect this software to support the user community to move on to investigate 
 
 - Solution of both the monodomain and bidomain equations (including external baths representation).
 - Solution of coupled electro-mechanical problems using stable numerical algorithms.
-- Automatic implementation of cellular action potential models from the CellML repository (using PyCml).
+- Automatic implementation of cellular action potential models from CellML files (using [chaste_codegen](https://github.com/ModellingWebLab/chaste-codegen)).
 - Ability to load any tetrahedral mesh (including anatomically-based meshes of any size) and to automatically generate simple geometry meshes (slabs, etc).
 - Automatic generation of mathematical model for fibre orientation associated with both anatomically-based and simple geometry meshes.
 - Ability to define tissue properties both globally and locally based on XML files (for instance, to describe heterogeneities in ionic current properties)
 - Post-processing of simulation results to calculate electrophysiological properties such as action potential duration, conduction velocity, etc.
 - Checkpoint of simulations midway through run and restart with altered parameters
+
+## Models and equations
+
+The pages below describe, at a medium level of detail, the mathematical models
+that cardiac Chaste can solve: what the equations are, what the unknowns and
+parameters are, what boundary conditions are applied, in how many spatial
+dimensions the model can be used, and how it is solved numerically. Each page
+links to the relevant tutorials, which show how to set up and run the
+simulations in code.
+
+| Model | Unknowns | Spatial dimensions | Main Chaste class |
+|---|---|---|---|
+| [Single-cell action potential models](single-cell-models/) | $V$ and the action potential model state variables | 0 (ODEs) | `AbstractCardiacCell`, `AbstractCvodeCell` |
+| [Monodomain](monodomain/) (including Purkinje networks) | $V$ | 1, 2, 3 (also 1D fibres embedded in 2D or 3D) | `MonodomainProblem`, `MonodomainPurkinjeProblem` |
+| [Bidomain](bidomain/) | $V$, $\phi_e$ | 1, 2, 3 | `BidomainProblem` |
+| [Bidomain with bath](bidomain-with-bath/) | $V$, $\phi_e$ (and the bath potential) | 1, 2, 3 | `BidomainWithBathProblem` |
+| [Extended bidomain](extended-bidomain/) | $V_1$, $V_2$, $\phi_e$ | 1, 2, 3 | `ExtendedBidomainProblem` |
+| [Electromechanics](electromechanics/) | $V$ (and $\phi_e$), deformation, pressure | 2, 3 | `CardiacElectroMechanicsProblem` |
+
+Further pages describe the parts that all the tissue models have in common:
+
+- [Numerical methods](numerical-methods/): how the coupled ODE/PDE systems are
+  discretised in space and time, and how the linear systems are solved.
+- [Setting up tissue simulations](tissue-simulation-setup/): meshes, fibre
+  directions, conductivities, stimuli, heterogeneities, drug block, output and
+  post-processing.
 
 ## Example simulation results
 

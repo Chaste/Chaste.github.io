@@ -1,0 +1,25 @@
+{{/*
+  Override of the theme's list layout for the "components" section.
+  The theme lists every regular page anywhere below the section, which would
+  include the sub-pages of each component (e.g. /components/cardiac/monodomain/).
+  Here we only list the direct children: the component pages themselves.
+*/}}
+{{ define "main" }}
+<div class="row justify-content-center">
+  <div class="col-md-12 col-lg-10 col-xl-8">
+    <article>
+      <h1 class="text-center">{{ if eq .CurrentSection .FirstSection }}{{ .Section | humanize }}{{ else }}{{ .Title }}{{ end }}</h1>
+      {{ with .Content }}<div class="text-center">{{ . }}</div>{{ end }}
+      <div class="card-list">
+        {{ range .Pages.ByTitle }}
+          <div class="card my-3">
+            <div class="card-body">
+              <a class="stretched-link" href="{{ .RelPermalink }}">{{ .Params.title | title }} &rarr;</a>
+            </div>
+          </div>
+        {{ end }}
+      </div>
+    </article>
+  </div>
+</div>
+{{ end }}
