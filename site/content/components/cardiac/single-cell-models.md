@@ -195,9 +195,10 @@ coupled to the tissue PDEs.
 As well as being building blocks for tissue simulations, cell models
 can be simulated on their own:
 
-- `Solve()` / `SolveAndUpdateState()` integrate the model over a time interval,
-  returning an `OdeSolution` containing the time course of all state
-  variables (and, optionally, derived quantities such as individual currents).
+- `Compute()` integrates the model over a time interval and returns an
+  `OdeSolution` containing the state-variable time courses.
+  `SolveAndUpdateState()` advances the model's internal state without returning
+  a solution trace.
 - `SteadyStateRunner` paces a model with a regular stimulus until it reaches a
   periodic steady state (limit cycle).
 - `CellProperties` analyses a voltage trace to compute action potential
