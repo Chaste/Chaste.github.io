@@ -136,8 +136,9 @@ tutorial](/docs/user-tutorials/cardiac-executable/drugaction/).
 
 Results are written in parallel to [HDF5](https://www.hdfgroup.org/) files
 containing $V$ (and $\phi_e$, and any extra requested action potential model
-variables) at every node and printing time. These are automatically converted to
-formats for visualisation:
+variables) at every node and printing time. Conversion to visualisation formats
+can be enabled through `HeartConfig` (e.g. `SetVisualizeWithVtk(true)`) or
+`<OutputVisualizer>` in XML:
 
 - VTK (`.vtu`) and parallel VTK, for
   [ParaView](/docs/user-guides/visualisation-guides/paraview-for-cardiac/);
