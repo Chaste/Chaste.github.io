@@ -115,8 +115,9 @@ For full details of annotating and converting CellML files, see the user guide o
 ### Models distributed with Chaste
 
 The following cell models are included in the Chaste source tree
-(`heart/src/odes/cellml`), and are therefore available in every Chaste build,
-including to the cardiac executable as "hard-coded" models:
+(`heart/src/odes/cellml`) for use from C++. Only a subset is exposed as
+[hard-coded executable options, with their own XML identifiers](/docs/user-tutorials/cardiac-executable/hardcodedcellmodels/);
+other models can be loaded from CellML files.
 
 | CellML file | Model |
 |---|---|
