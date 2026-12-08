@@ -24,24 +24,56 @@ extracellular stimuli through electrodes, see
 
 Let $\phi_i$ and $\phi_e$ be the intracellular and extracellular potentials,
 and $V = \phi_i - \phi_e$ the transmembrane potential. Conservation of current
-in each domain, with the current leaving the intracellular space equal to the
-current entering the extracellular space through the membrane, gives
+in each domain, with the current leaving the intracellular space through the
+membrane equal to the current entering the extracellular space, gives
 
 <div>
 $$
-\nabla \cdot \left( \boldsymbol{\sigma}_i \nabla \phi_i \right) = \chi I_m + I_{\text{stim}},
+\nabla \cdot \left( \boldsymbol{\sigma}_i \nabla \phi_i \right) = \chi I_m + I_i^{(\text{vol})},
 \qquad
-\nabla \cdot \left( \boldsymbol{\sigma}_e \nabla \phi_e \right) = -\chi I_m,
+\nabla \cdot \left( \boldsymbol{\sigma}_e \nabla \phi_e \right) = -\chi I_m + I_e^{(\text{vol})},
 \qquad
 I_m = C_m \frac{\partial V}{\partial t} + I_{\text{ion}}(V, \mathbf{u}),
 $$
 </div>
 
-where $\boldsymbol{\sigma}_i$ and $\boldsymbol{\sigma}_e$ are the
+where $\boldsymbol{\sigma}\_i$ and $\boldsymbol{\sigma}\_e$ are the
 intracellular and extracellular conductivity tensors, $I_m$ the transmembrane
-current per unit area of membrane, and the other symbols are as for the
-[monodomain model](/components/cardiac/monodomain/). Chaste solves for $V$ and
-$\phi_e$, writing the equations in the form
+current per unit area of membrane, $I_i^{(\text{vol})}$ and
+$I_e^{(\text{vol})}$ intracellular and extracellular stimulus currents per unit
+volume (µA/cm³), and the other symbols are as for the [monodomain
+model](/components/cardiac/monodomain/). Chaste solves for $V$ and $\phi_e$.
+Substituting $\phi_i = V + \phi_e$, and adding the two equations to eliminate
+$I_m$, gives the form used in the code:
+
+<div>
+$$
+\chi \left( C_m \frac{\partial V}{\partial t} + I_{\text{ion}}(V, \mathbf{u}) \right)
+- \nabla \cdot \left( \boldsymbol{\sigma}_i \nabla (V + \phi_e) \right) = - I_i^{(\text{vol})},
+$$
+$$
+\nabla \cdot \left( \boldsymbol{\sigma}_i \nabla V \right) + \nabla \cdot \left( (\boldsymbol{\sigma}_i + \boldsymbol{\sigma}_e) \nabla \phi_e \right) = I_{\text{total}}^{(\text{vol})},
+$$
+$$
+\frac{\partial \mathbf{u}}{\partial t} = \mathbf{f}(V, \mathbf{u}),
+$$
+</div>
+
+where $I_{\text{total}}^{(\text{vol})} = I_i^{(\text{vol})} +
+I_e^{(\text{vol})}$. The first equation is parabolic and the second elliptic;
+the two are coupled to each other and, through $I_{\text{ion}}$, to the
+[action potential model](/components/cardiac/single-cell-models/) ODEs at every
+point.
+
+In `BidomainProblem` the stimulus $I_{\text{stim}} = I_i^{(\text{vol})}$ is
+defined at each node by the cell factory as in the monodomain case (negative
+values depolarise). An extracellular volume stimulus cannot be specified
+separately: Chaste sets $I_{\text{total}}^{(\text{vol})} = 0$, which implicitly
+takes $I_e^{(\text{vol})} = -I_i^{(\text{vol})}$. The stimulus therefore acts
+as a transmembrane current, which removes from the extracellular space the
+current that it injects into the intracellular space. No net current enters
+the tissue, so the compatibility condition for the pure-Neumann problem below
+is satisfied. The equations actually solved are therefore
 
 <div>
 $$
@@ -49,33 +81,29 @@ $$
 = \nabla \cdot \left( \boldsymbol{\sigma}_i \nabla (V + \phi_e) \right) - I_{\text{stim}},
 $$
 $$
-0 = \nabla \cdot \left( \boldsymbol{\sigma}_i \nabla V \right) + \nabla \cdot \left( (\boldsymbol{\sigma}_i + \boldsymbol{\sigma}_e) \nabla \phi_e \right),
-$$
-$$
-\frac{\partial \mathbf{u}}{\partial t} = \mathbf{f}(V, \mathbf{u}).
+0 = \nabla \cdot \left( \boldsymbol{\sigma}_i \nabla V \right) + \nabla \cdot \left( (\boldsymbol{\sigma}_i + \boldsymbol{\sigma}_e) \nabla \phi_e \right).
 $$
 </div>
-
-The first equation is parabolic and the second elliptic; the two are coupled to
-each other and, through $I_{\text{ion}}$, to the [action potential
-model](/components/cardiac/single-cell-models/) ODEs at every point.
-$I_{\text{stim}}$ is an intracellular stimulus current per unit volume (µA/cm³),
-defined at each node by the cell factory as in the monodomain case (negative
-values depolarise).
 
 ### Boundary conditions
 
-For tissue that is not surrounded by a bath, the tissue boundary is assumed
-to be insulated, so no current leaves either domain:
+The general boundary conditions prescribe the current flux (per unit area)
+leaving each domain:
 
 <div>
 $$
-\mathbf{n} \cdot \left( \boldsymbol{\sigma}_i \nabla (V + \phi_e) \right) = 0,
+\mathbf{n} \cdot \left( \boldsymbol{\sigma}_i \nabla (V + \phi_e) \right) = I_i^{(\text{surf})},
 \qquad
-\mathbf{n} \cdot \left( \boldsymbol{\sigma}_e \nabla \phi_e \right) = 0
-\qquad \text{on } \partial\Omega.
+\mathbf{n} \cdot \left( \boldsymbol{\sigma}_e \nabla \phi_e \right) = I_e^{(\text{surf})}
+\qquad \text{on } \partial\Omega,
 $$
 </div>
+
+where $\mathbf{n}$ is the outward unit normal. For tissue that is not
+surrounded by a bath, both fluxes are zero by default: the tissue boundary is
+insulated, and no current leaves either domain. Non-zero surface stimuli can be
+set through a `BoundaryConditionsContainer`. If no Dirichlet conditions are
+applied, the total current entering through the surface must also be zero.
 
 With these pure-Neumann conditions $\phi_e$ is only determined up to an
 additive constant. Chaste offers three ways of fixing it:
@@ -89,8 +117,9 @@ additive constant. Chaste offers three ways of fixing it:
    of nodes (Dirichlet conditions).
 
 {{< callout context="note" title="Extracellular stimulation" icon="outline/info-circle" >}}
-In `BidomainProblem` without a bath, stimuli are applied as intracellular
-volume currents. To stimulate the tissue extracellularly, for example with
+In `BidomainProblem` without a bath, volume stimuli are applied as
+transmembrane currents ($I_e^{(\text{vol})} = -I_i^{(\text{vol})}$, see
+above). To stimulate the tissue extracellularly, for example with
 electrodes or a defibrillation shock, use the
 [bidomain with bath](/components/cardiac/bidomain-with-bath/) model (or the
 [extended bidomain](/components/cardiac/extended-bidomain/) model, which
@@ -137,14 +166,26 @@ K_i & K_i + K_e
 \end{pmatrix}
 =
 \begin{pmatrix}
-\frac{\chi C_m}{\Delta t} M \mathbf{V}^{n} - M \left( \chi \mathbf{I}_{\text{ion}}^{n} + \mathbf{I}_{\text{stim}}^{n} \right) \\
-\mathbf{0}
+\frac{\chi C_m}{\Delta t} M \mathbf{V}^{n} - M \left( \chi \mathbf{I}_{\text{ion}}^{n} + \mathbf{I}_{\text{stim}}^{n} \right) + \mathbf{c}^{(\text{surf})} \\
+\mathbf{d}
 \end{pmatrix},
 $$
 </div>
 
 where $M$ is the mass matrix and $K_i$, $K_e$ are the stiffness matrices built
-from $\boldsymbol{\sigma}_i$ and $\boldsymbol{\sigma}_e$. The matrix is
+from $\boldsymbol{\sigma}\_i$ and $\boldsymbol{\sigma}\_e$. The vectors
+$\mathbf{c}^{(\text{surf})}$ and $\mathbf{d}$ hold the surface stimulus terms
+
+<div>
+$$
+c^{(\text{surf})}_j = \int_{\partial\Omega} I_i^{(\text{surf})} \psi_j \, \mathrm{d}S,
+\qquad
+d_j = \int_{\partial\Omega} \left( I_i^{(\text{surf})} + I_e^{(\text{surf})} \right) \psi_j \, \mathrm{d}S,
+$$
+</div>
+
+where $\psi_j$ are the basis functions. Both are zero for an insulated
+boundary. The matrix is
 symmetric and is solved with PETSc Krylov solvers. Because this linear system
 is much harder to solve than the monodomain one, Chaste provides specialised
 preconditioners for it (`blockdiagonal`, `ldufactorisation` and
@@ -179,6 +220,10 @@ executable](/docs/user-tutorials/cardiac-executable/), use
 
 ### References
 
+- Pathmanathan P (2012). [Chaste: Finite Element Implementations](/docs/fem_implementation.pdf)
+  (PDF). Derivation of the weak forms and finite element systems that Chaste
+  solves; see also the [Finite element implementations](/docs/user-guides/finite-element-implementations/)
+  user guide.
 - Pathmanathan P, Bernabeu MO, Bordas R, Cooper J, Garny A, Pitt-Francis JM,
   Whiteley JP, Gavaghan DJ (2010). A numerical guide to the solution of the
   bidomain equations of cardiac electrophysiology. _Progress in Biophysics and

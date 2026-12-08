@@ -62,12 +62,12 @@ The defaults are all 0.01 ms. Each PDE timestep, from $t^n$ to $t^{n+1} = t^n +
 <div>
 $$
 \left( \frac{\chi C_m}{\Delta t} M + K \right) \mathbf{V}^{n+1}
-= \frac{\chi C_m}{\Delta t} M \mathbf{V}^{n} - M \left( \chi \mathbf{I}_{\text{ion}}^{n} + \mathbf{I}_{\text{stim}}^{n} \right) + \mathbf{c}_{\text{surf}},
+= \frac{\chi C_m}{\Delta t} M \mathbf{V}^{n} - M \left( \chi \mathbf{I}_{\text{ion}}^{n} + \mathbf{I}_{\text{stim}}^{n} \right) + \mathbf{c}^{(\text{surf})},
 $$
 </div>
 
 where $M$ is the mass matrix, $K$ the stiffness matrix and
-$\mathbf{c}_{\text{surf}}$ comes from Neumann boundary conditions. The bidomain
+$\mathbf{c}^{(\text{surf})}$ comes from Neumann boundary conditions. The bidomain
 versions are given on the
 [bidomain](/components/cardiac/bidomain/#numerical-method) and [extended
 bidomain](/components/cardiac/extended-bidomain/#numerical-method) pages.

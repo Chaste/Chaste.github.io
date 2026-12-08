@@ -57,29 +57,43 @@ blood, lungs and other torso tissues.
 
 ### Interface and boundary conditions
 
-On the tissue-bath interface the extracellular potential and the normal
-extracellular current are continuous, and no intracellular current leaves the
-tissue:
+On the tissue-bath interface, the extracellular potential is continuous. No
+intracellular current leaves the tissue, and the extracellular current leaving
+the tissue enters the bath:
 
 <div>
 $$
-\phi_e \big|_{\Omega_t} = \phi_e \big|_{\Omega_b},
+\phi_e \big|_{\text{tissue}} = \phi_e \big|_{\text{bath}},
 \qquad
-\mathbf{n} \cdot \left( \boldsymbol{\sigma}_e \nabla \phi_e \right) \big|_{\Omega_t} = \mathbf{n} \cdot \left( \sigma_b \nabla \phi_e \right) \big|_{\Omega_b},
+\mathbf{n} \cdot \left( \boldsymbol{\sigma}_i \nabla (V + \phi_e) \right) = 0,
 \qquad
-\mathbf{n} \cdot \left( \boldsymbol{\sigma}_i \nabla (V + \phi_e) \right) = 0
-\qquad \text{on } \Gamma.
+\mathbf{n} \cdot \left( \boldsymbol{\sigma}_e \nabla \phi_e \right) \big|_{\text{tissue}} + \mathbf{n} \cdot \left( \sigma_b \nabla \phi_e \right) \big|_{\text{bath}} = 0
+\qquad \text{on } \Gamma,
 $$
 </div>
 
-These conditions do not need to be imposed explicitly: they are satisfied
-naturally by the finite element formulation when $\phi_e$ is solved for on the
-whole mesh. Any tissue boundary that is not in contact with the bath is
-insulated, as in the standard bidomain model.
+where the subscripts "tissue" and "bath" denote limits taken from the tissue
+and bath sides of $\Gamma$. In each case $\mathbf{n}$ is the unit normal
+pointing out of that region. These conditions do not need to be imposed
+explicitly. Solving for a single $\phi_e$ on the whole mesh makes it continuous,
+and the flux conditions arise naturally in the weak form. Any tissue boundary
+that is not in contact with the bath is insulated, as in the standard bidomain
+model.
 
-On the outer boundary of the bath, $\partial\Omega_b \setminus \Gamma$, the
-bath is insulated, $\mathbf{n} \cdot (\sigma_b \nabla \phi_e) = 0$, except where
-electrodes are present.
+As in the [bidomain model](/components/cardiac/bidomain/#equations), any volume
+stimulus in the tissue is applied as a transmembrane current, so the
+right-hand side of the second tissue equation is zero. No volume stimulus can
+be applied in the bath. On the outer boundary of the bath, $\partial\Omega_b
+\setminus \Gamma$, a current flux may be prescribed,
+
+<div>
+$$
+\mathbf{n} \cdot \left( \sigma_b \nabla \phi_e \right) = I_e^{(\text{surf})}
+\qquad \text{on } \partial\Omega_b \setminus \Gamma,
+$$
+</div>
+
+which is zero (an insulated bath) except where electrodes are present.
 
 ### Electrodes
 
@@ -88,9 +102,8 @@ of the bath. Chaste's built-in `Electrodes` class applies a shock between two
 opposite faces of a cuboid mesh, $x_k = a$ and $x_k = b$ (with $k$ the
 chosen axis), for a given duration starting at a given time:
 
-- on the first electrode, a current flux of the specified magnitude (µA/cm²)
-  is applied as a Neumann boundary condition,
-  $\mathbf{n} \cdot (\sigma_b \nabla \phi_e) = J_{\text{elec}}$;
+- on the first electrode, a Neumann boundary condition sets the current flux
+  $I_e^{(\text{surf})}$ to the specified magnitude (µA/cm²);
 - the second electrode is either _grounded_, $\phi_e = 0$ (a Dirichlet
   condition), or applies an equal and opposite total current (scaled by the
   relative electrode areas so that no net current enters the domain).
@@ -158,6 +171,10 @@ executable](/docs/user-tutorials/cardiac-executable/), use
 
 ### References
 
+- Pathmanathan P (2012). [Chaste: Finite Element Implementations](/docs/fem_implementation.pdf)
+  (PDF). Derivation of the weak forms and finite element systems that Chaste
+  solves; see also the [Finite element implementations](/docs/user-guides/finite-element-implementations/)
+  user guide.
 - Pathmanathan P, Bernabeu MO, Bordas R, Cooper J, Garny A, Pitt-Francis JM,
   Whiteley JP, Gavaghan DJ (2010). A numerical guide to the solution of the
   bidomain equations of cardiac electrophysiology. _Progress in Biophysics and

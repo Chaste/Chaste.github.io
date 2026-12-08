@@ -43,7 +43,7 @@ $$
 \nabla \cdot \left( \boldsymbol{\sigma}_{i1} \nabla V_1 \right)
 + \nabla \cdot \left( \boldsymbol{\sigma}_{i2} \nabla V_2 \right)
 + \nabla \cdot \left( (\boldsymbol{\sigma}_{i1} + \boldsymbol{\sigma}_{i2} + \boldsymbol{\sigma}_e) \nabla \phi_e \right)
-= I_{\text{stim},e},
+= I_{\text{total}}^{(\text{vol})},
 $$
 $$
 \frac{\partial \mathbf{u}_1}{\partial t} = \mathbf{f}_1(V_1, \mathbf{u}_1),
@@ -64,8 +64,24 @@ where, for $k = 1, 2$,
 - $\chi_{\text{gap}}$ is the surface-area-to-volume ratio of the gap junctions
   between the two cell types, and $G_{\text{gap}}$ their conductance per unit
   area (mS/cm²), which can vary in space,
-- $I_{\text{stim},k}$ is an intracellular stimulus applied to cell type $k$, and
-  $I_{\text{stim},e}$ an extracellular volume stimulus (both µA/cm³).
+- $I_{\text{stim},k}$ is an intracellular stimulus applied to cell type $k$,
+  $I_{\text{stim},e}$ an extracellular volume stimulus (all µA/cm³), and
+  $I_{\text{total}}^{(\text{vol})} = I_{\text{stim},1} + I_{\text{stim},2} +
+  I_{\text{stim},e}$ the net stimulus current.
+
+As in the [bidomain model](/components/cardiac/bidomain/#equations), the third
+equation is obtained by adding the current conservation equations for the
+three spaces. The membrane and gap junction currents then cancel, leaving only
+the net stimulus. Chaste uses one of two kinds of stimulus:
+
+- **Intracellular stimuli** (the default), defined at each node by the two
+  cell factories. As in the bidomain model, they act as transmembrane
+  currents: the extracellular space implicitly receives $I_{\text{stim},e} =
+  -(I_{\text{stim},1} + I_{\text{stim},2})$, so
+  $I_{\text{total}}^{(\text{vol})} = 0$.
+- **Extracellular stimuli**, defined by an extracellular stimulus factory (see
+  [below](#extracellular-stimulation)). In this case the intracellular stimuli
+  must be zero, so $I_{\text{total}}^{(\text{vol})} = I_{\text{stim},e}$.
 
 The first two equations are parabolic and the third elliptic. Setting
 $G_{\text{gap}} = 0$ decouples the two cell types except through the
@@ -74,20 +90,24 @@ model reduces to the standard bidomain model.
 
 ### Boundary conditions
 
-As in the bidomain model, the boundary is insulated by default,
+As in the [bidomain
+model](/components/cardiac/bidomain/#boundary-conditions), the boundary
+conditions prescribe the current flux (per unit area) leaving each space,
 
 <div>
 $$
-\mathbf{n} \cdot \left( \boldsymbol{\sigma}_{i1} \nabla (V_1 + \phi_e) \right) = 0,
+\mathbf{n} \cdot \left( \boldsymbol{\sigma}_{i1} \nabla (V_1 + \phi_e) \right) = I_{i1}^{(\text{surf})},
 \qquad
-\mathbf{n} \cdot \left( \boldsymbol{\sigma}_{i2} \nabla (V_2 + \phi_e) \right) = 0,
+\mathbf{n} \cdot \left( \boldsymbol{\sigma}_{i2} \nabla (V_2 + \phi_e) \right) = I_{i2}^{(\text{surf})},
 \qquad
-\mathbf{n} \cdot \left( \boldsymbol{\sigma}_e \nabla \phi_e \right) = 0
-\qquad \text{on } \partial\Omega,
+\mathbf{n} \cdot \left( \boldsymbol{\sigma}_e \nabla \phi_e \right) = I_e^{(\text{surf})}
+\qquad \text{on } \partial\Omega.
 $$
 </div>
 
-and $\phi_e$ is only defined up to a constant, which is fixed either by
+All three fluxes are zero by default (an insulated boundary). Non-zero values
+can be set through a `BoundaryConditionsContainer`. With no Dirichlet
+conditions, $\phi_e$ is only defined up to a constant, which is fixed either by
 setting its average to zero (`SetNodeForAverageOfPhiZeroed()`), by fixing its
 value at chosen nodes (`SetFixedExtracellularPotentialNodes()`), or by
 grounding an electrode (see below).
@@ -97,7 +117,8 @@ grounding an electrode (see below).
 Unlike the standard `BidomainProblem` (without a bath), the extended bidomain
 model allows an extracellular _volume_ stimulus $I_{\text{stim},e}$ to be
 applied at chosen nodes, through a stimulus factory
-(`SetExtracellularStimulusFactory()`). For the pure-Neumann problem to have a
+(`SetExtracellularStimulusFactory()`). Intracellular stimuli cannot be used at
+the same time. For the pure-Neumann problem to have a
 solution, the total extracellular stimulus must integrate to zero (a
 compatibility condition). The `ElectrodesStimulusFactory` takes care of this:
 it applies a stimulus at pairs of electrodes, scaling the second electrode of
@@ -106,7 +127,8 @@ second electrode.
 
 ## Spatial dimensions
 
-`ExtendedBidomainProblem<DIM>` can be used in 1, 2 and 3 dimensions.
+`ExtendedBidomainProblem<DIM>` can be used in 1, 2 and 3 dimensions. Bath
+simulations are not supported for the extended bidomain model.
 
 ## Numerical method
 
@@ -118,7 +140,8 @@ $(V_1, V_2, \phi_e)$ (interleaved node by node in the code)
 
 <div>
 $$
-\begin{pmatrix}
+\begin{aligned}
+&\begin{pmatrix}
 \frac{\chi_1 C_{m1}}{\Delta t} M + K_{i1} & 0 & K_{i1} \\
 0 & \frac{\chi_2 C_{m2}}{\Delta t} M + K_{i2} & K_{i2} \\
 K_{i1} & K_{i2} & K_{i1} + K_{i2} + K_e
@@ -126,12 +149,32 @@ K_{i1} & K_{i2} & K_{i1} + K_{i2} + K_e
 \begin{pmatrix}
 \mathbf{V}_1^{n+1} \\ \mathbf{V}_2^{n+1} \\ \boldsymbol{\Phi}_e^{n+1}
 \end{pmatrix}
-= \mathbf{b}^n,
+\\
+&=
+\begin{pmatrix}
+\frac{\chi_1 C_{m1}}{\Delta t} M \mathbf{V}_1^{n} - M \left( \chi_1 \mathbf{I}_{\text{ion},1}^{n} + \chi_{\text{gap}} \mathbf{G}_{\text{gap}} (\mathbf{V}_1^{n} - \mathbf{V}_2^{n}) + \mathbf{I}_{\text{stim},1}^{n} \right) + \mathbf{c}_1^{(\text{surf})} \\
+\frac{\chi_2 C_{m2}}{\Delta t} M \mathbf{V}_2^{n} - M \left( \chi_2 \mathbf{I}_{\text{ion},2}^{n} + \chi_{\text{gap}} \mathbf{G}_{\text{gap}} (\mathbf{V}_2^{n} - \mathbf{V}_1^{n}) + \mathbf{I}_{\text{stim},2}^{n} \right) + \mathbf{c}_2^{(\text{surf})} \\
+- M \mathbf{I}_{\text{total}}^{n} + \mathbf{d}
+\end{pmatrix},
+\end{aligned}
 $$
 </div>
 
-in which the ionic currents, the gap junction current and the stimuli are
-treated explicitly (evaluated at the previous timestep) on the right-hand side.
+where the products of nodal vectors are taken node by node. The ionic currents,
+the gap junction current and the stimuli are treated explicitly (evaluated at
+the previous timestep), so the matrix does not change between timesteps. The
+vectors $\mathbf{c}_1^{(\text{surf})}$, $\mathbf{c}_2^{(\text{surf})}$ and
+$\mathbf{d}$ hold the surface flux terms
+
+<div>
+$$
+c^{(\text{surf})}_{k,j} = \int_{\partial\Omega} I_{ik}^{(\text{surf})} \psi_j \, \mathrm{d}S,
+\qquad
+d_j = \int_{\partial\Omega} \left( I_{i1}^{(\text{surf})} + I_{i2}^{(\text{surf})} + I_e^{(\text{surf})} \right) \psi_j \, \mathrm{d}S,
+$$
+</div>
+
+as for the bidomain model.
 
 ## Running extended bidomain simulations
 

@@ -57,7 +57,8 @@ $$
 </div>
 
 where $\mathbf{n}$ is the outward unit normal. Non-zero Neumann (flux)
-boundary conditions, representing a stimulus current applied to a surface, can
+boundary conditions, $\mathbf{n} \cdot (\boldsymbol{\sigma} \nabla V) =
+I^{(\text{surf})}$, represent a stimulus current applied to a surface. They can
 be specified by supplying a `BoundaryConditionsContainer` to the problem.
 
 The initial conditions for $V$ and $\mathbf{u}$ at each node are taken from the
@@ -136,12 +137,12 @@ linear system
 <div>
 $$
 \left( \frac{\chi C_m}{\Delta t} M + K \right) \mathbf{V}^{n+1}
-= \frac{\chi C_m}{\Delta t} M \mathbf{V}^{n} - M \left( \chi \mathbf{I}_{\text{ion}}^{n} + \mathbf{I}_{\text{stim}}^{n} \right) + \mathbf{c}_{\text{surf}},
+= \frac{\chi C_m}{\Delta t} M \mathbf{V}^{n} - M \left( \chi \mathbf{I}_{\text{ion}}^{n} + \mathbf{I}_{\text{stim}}^{n} \right) + \mathbf{c}^{(\text{surf})},
 $$
 </div>
 
 where $M$ is the mass matrix, $K$ the stiffness matrix (built from
-$\boldsymbol{\sigma}$), and $\mathbf{c}_{\text{surf}}$ comes from any
+$\boldsymbol{\sigma}$), and $\mathbf{c}^{(\text{surf})}$ comes from any
 non-zero Neumann boundary conditions. By default this is solved with the
 conjugate gradient method and a block Jacobi preconditioner using PETSc. An
 alternative Strang operator splitting solver (`OperatorSplittingMonodomainSolver`)
@@ -226,6 +227,10 @@ Monodomain simulations can also be run without writing any code using the
 
 ### References
 
+- Pathmanathan P (2012). [Chaste: Finite Element Implementations](/docs/fem_implementation.pdf)
+  (PDF). Derivation of the weak forms and finite element systems that Chaste
+  solves; see also the [Finite element implementations](/docs/user-guides/finite-element-implementations/)
+  user guide.
 - Pathmanathan P, Bernabeu MO, Bordas R, Cooper J, Garny A, Pitt-Francis JM,
   Whiteley JP, Gavaghan DJ (2010). A numerical guide to the solution of the
   bidomain equations of cardiac electrophysiology. _Progress in Biophysics and

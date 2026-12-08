@@ -76,12 +76,13 @@ the equilibrium equations in the reference configuration are
 
 <div>
 $$
-\nabla_{\mathbf{X}} \cdot \left( \mathbf{S} \mathbf{F}^T \right) + \rho \mathbf{b} = \mathbf{0}
+\nabla_{\mathbf{X}} \cdot \left( \mathbf{S} \mathbf{F}^T \right) + \rho_0 \mathbf{b} = \mathbf{0}
 \qquad \text{in } \Omega_0,
 $$
 </div>
 
-where $\mathbf{b}$ is any body force and $\mathbf{S}$ the second
+where $\rho_0$ is the density in the undeformed configuration, $\mathbf{b}$ any
+body force (zero in cardiac simulations) and $\mathbf{S}$ the second
 Piola-Kirchhoff stress, which is the sum of a passive and an active part:
 
 <div>
@@ -104,7 +105,7 @@ Two types of material are supported:
   pressure, an extra unknown (the Lagrange multiplier for the
   incompressibility constraint). The default cardiac law is the _pole-zero_
   law (`NashHunterPoleZeroLaw`),
-  $W = \sum_{M,N} k_{MN} E_{MN}^2 / (a_{MN} - |E_{MN}|)^{b_{MN}}$, with $E_{MN}$
+  $W = \sum_{M,N} k_{MN} E_{MN}^2 / (a_{MN} - E_{MN})^{b_{MN}}$, with $E_{MN}$
   the strain components in fibre-sheet-normal coordinates;
 - **compressible** materials, with no pressure unknown ($p = 0$ above, and the
   volumetric response included in $W$). The default cardiac law is the
@@ -114,9 +115,27 @@ Two types of material are supported:
 
 Other material laws (Mooney-Rivlin, exponential, Schmid-Costa, polynomial,
 ...) are available in `continuum_mechanics/src/problem/material_laws`, and
-users can write their own. Optionally, a fraction of the active tension can
-also be applied in the sheet and sheet-normal directions ("cross-fibre
-tension").
+users can write their own.
+
+Optionally, a fraction of the fibre active tension can also be applied in the
+sheet and sheet-normal directions ("cross-fibre tension", set with
+`SetApplyIsotropicCrossFibreTension()` or
+`SetApplyAnisotropicCrossFibreTension()`). This adds the terms
+
+<div>
+$$
+\frac{k_s J \, T_a}{\lambda_s^2} \mathbf{s}_0 \otimes \mathbf{s}_0
++ \frac{k_n J \, T_a}{\lambda_n^2} \mathbf{n}_0 \otimes \mathbf{n}_0,
+\qquad
+\lambda_s = \sqrt{\mathbf{s}_0 \cdot \mathbf{C} \mathbf{s}_0}, \quad
+\lambda_n = \sqrt{\mathbf{n}_0 \cdot \mathbf{C} \mathbf{n}_0},
+$$
+</div>
+
+to the stress. Here $\mathbf{s}_0$ and $\mathbf{n}_0$ are the undeformed sheet
+and sheet-normal directions, $k_s$ and $k_n$ are the user-specified fractions,
+and $T_a$ is still computed from the fibre stretch. The sheet-normal term
+applies in 3D only.
 
 Boundary conditions can include fixed (Dirichlet) displacements on chosen
 nodes, prescribed tractions on boundary surfaces, and a normal pressure
@@ -136,6 +155,25 @@ computed by the mechanics solver is passed back to the electrophysiology:
   potential model, which is useful for action potential models with
   stretch-activated channels (for example the hand-written
   `NobleVargheseKohlNoble1998WithSac` model).
+
+With both kinds of feedback, and a monodomain electrics problem, the
+electrical equations (stimulus omitted) become
+
+<div>
+$$
+\chi C_m \frac{\partial V}{\partial t}
+= \nabla_{\mathbf{X}} \cdot \left( \mathbf{F}^{-1} \boldsymbol{\sigma} \mathbf{F}^{-T} \nabla_{\mathbf{X}} V \right)
+- \chi I_{\text{ion}}(V, \mathbf{u}, \lambda),
+\qquad
+\frac{\partial \mathbf{u}}{\partial t} = \mathbf{f}(V, \mathbf{u}, \lambda).
+$$
+</div>
+
+By default the deformation does not affect conductivity: $\boldsymbol{\sigma}$
+is used in place of $\mathbf{F}^{-1} \boldsymbol{\sigma} \mathbf{F}^{-T}$.
+During propagation of the wavefront, where diffusion matters most, the tissue
+has barely deformed, so this introduces little error at a much lower
+computational cost.
 
 ## Spatial dimensions
 
@@ -207,6 +245,10 @@ electrical outputs.
 
 ### References
 
+- Pathmanathan P (2012). [Chaste: Finite Element Implementations](/docs/fem_implementation.pdf)
+  (PDF). Derivation of the weak forms and finite element systems that Chaste
+  solves; see also the [Finite element implementations](/docs/user-guides/finite-element-implementations/)
+  user guide.
 - Pathmanathan P, Whiteley JP (2009). A numerical method for cardiac
   mechanoelectric simulations. _Annals of Biomedical Engineering_
   37(5):860--873.
