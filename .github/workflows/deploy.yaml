@@ -4,11 +4,14 @@ name: Deploy Hugo site to Pages
 on:
   push:
     branches: ["main"]
+    # Only redeploy when the site source changes, not e.g. for Dependabot updates to the
+    # workflows. To check a change to this workflow (e.g. HUGO_VERSION), run it by hand.
+    paths:
+      - "site/**"
 
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 # Allow one concurrent deployment
 concurrency:
@@ -21,12 +24,12 @@ defaults:
     shell: bash
 
 jobs:
-  # Single deploy job since we're just deploying
+  # Build and upload in one job, deploy in another. Straight after an upload in the same job,
+  # deploy-pages can fail to find the artifact (see Chaste/Chaste#702).
   build:
     permissions:
       contents: read
-      pages: write
-      id-token: write
+      pages: read
 
     runs-on: ubuntu-24.04
     env:
@@ -69,10 +72,6 @@ jobs:
         with:
           path: site/public
 
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-  
   deploy:
     permissions:
       pages: write
