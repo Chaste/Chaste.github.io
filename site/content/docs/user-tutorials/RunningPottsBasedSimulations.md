@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestRunningPottsBasedSimulationsTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestRunningPottsBasedSimulationsTutorial.hpp) at revision [7fa8a1fe59f6](https://github.com/Chaste/Chaste/commit/7fa8a1fe59f6d98cbf1cb5cc25a5f4c0fd6f1198). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestRunningPottsBasedSimulationsTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestRunningPottsBasedSimulationsTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
 ## Examples showing how to create, run and visualize Potts-based simulations
 
 ### Introduction
@@ -148,7 +148,14 @@ and set the output directory and end time.
 ```cpp
         OnLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("PottsBasedMonolayer");
-        simulator.SetEndTime(50.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `50.0`.**
+
+```cpp
+        double end_time = 3.0;
+        simulator.SetEndTime(end_time);
 ```
 
 The default timestep is 0.1, but can be changed using the below command. The timestep is used in conjunction with the "Temperature" and
@@ -199,18 +206,14 @@ We repeat the process for any other update rules.
         simulator.AddUpdateRule(p_adhesion_update_rule);
 ```
 
-To run the simulation, we call `Solve()`.
+To run the simulation, we call `Solve()`. (The checks after `Solve()` are for test purposes only and are
+not part of this tutorial: they confirm that the simulation reached the requested end time, and its cell
+count matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
-```
-
-The next two lines are for test purposes only and are not part of this tutorial. If different simulation input parameters are being explored
-the lines should be removed.
-
-```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 64u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 50.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 ```
 
@@ -311,7 +314,14 @@ and set the output directory and end time.
 ```cpp
         OnLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("PottsMonolayerCellSorting");
-        simulator.SetEndTime(20.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `20.0`.**
+
+```cpp
+        double end_time = 3.0;
+        simulator.SetEndTime(end_time);
         simulator.SetSamplingTimestepMultiple(10);
 ```
 
@@ -337,17 +347,14 @@ a volume constraint (`VolumeConstraintPottsUpdateRule`) and differential adhesio
 
 These parameters cause the cells to sort, for different values you can get different patterns.
 
-To run the simulation, we call `Solve()`.
+To run the simulation, we call `Solve()`. (The checks after `Solve()` are for test purposes only and are
+not part of this tutorial: they confirm that the simulation reached the requested end time, and its cell
+count matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
-```
-
-The next two lines are for test purposes only and are not part of this tutorial.
-
-```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 64u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 20.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 64u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 ```
 
@@ -430,7 +437,14 @@ and set the output directory and end time.
 ```cpp
         OnLatticeSimulation<3> simulator(cell_population);
         simulator.SetOutputDirectory("PottsCellSorting3D");
-        simulator.SetEndTime(20.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `20.0`.**
+
+```cpp
+        double end_time = 3.0;
+        simulator.SetEndTime(end_time);
         simulator.SetSamplingTimestepMultiple(10);
 ```
 
@@ -462,17 +476,14 @@ We use the same differential adhesion parameters as in the 2D case.
         simulator.AddUpdateRule(p_differential_adhesion_update_rule);
 ```
 
-To run the simulation, we call `Solve()`.
+To run the simulation, we call `Solve()`. (The checks after `Solve()` are for test purposes only and are
+not part of this tutorial: they confirm that the simulation reached the requested end time, and its cell
+count matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
-```
-
-The next two lines are for test purposes only and are not part of this tutorial.
-
-```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 64u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 20.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 64u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 };
 ```
@@ -540,7 +551,8 @@ public:
 
         OnLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("PottsBasedMonolayer");
-        simulator.SetEndTime(50.0);
+        double end_time = 3.0;
+        simulator.SetEndTime(end_time);
         simulator.SetDt(0.1);
         simulator.SetSamplingTimestepMultiple(10);
 
@@ -552,9 +564,8 @@ public:
         simulator.AddUpdateRule(p_adhesion_update_rule);
 
         simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 64u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 50.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 
     void TestPottsMonolayerCellSorting()
@@ -585,7 +596,8 @@ public:
 
         OnLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("PottsMonolayerCellSorting");
-        simulator.SetEndTime(20.0);
+        double end_time = 3.0;
+        simulator.SetEndTime(end_time);
         simulator.SetSamplingTimestepMultiple(10);
 
         MAKE_PTR(VolumeConstraintPottsUpdateRule<2>, p_volume_constraint_update_rule);
@@ -602,9 +614,8 @@ public:
         p_differential_adhesion_update_rule->SetCellBoundaryAdhesionEnergyParameter(0.16);
         simulator.AddUpdateRule(p_differential_adhesion_update_rule);
         simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 64u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 20.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 64u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 
     void TestPottsSpheroidCellSorting()
@@ -635,7 +646,8 @@ public:
 
         OnLatticeSimulation<3> simulator(cell_population);
         simulator.SetOutputDirectory("PottsCellSorting3D");
-        simulator.SetEndTime(20.0);
+        double end_time = 3.0;
+        simulator.SetEndTime(end_time);
         simulator.SetSamplingTimestepMultiple(10);
 
         MAKE_PTR(VolumeConstraintPottsUpdateRule<3>, p_volume_constraint_update_rule);
@@ -652,9 +664,8 @@ public:
         simulator.AddUpdateRule(p_differential_adhesion_update_rule);
 
         simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 64u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 20.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 64u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 };
 ```

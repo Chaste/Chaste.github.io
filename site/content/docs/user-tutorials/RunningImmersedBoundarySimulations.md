@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestRunningImmersedBoundarySimulationsTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestRunningImmersedBoundarySimulationsTutorial.hpp) at revision [0668953d44f7](https://github.com/Chaste/Chaste/commit/0668953d44f7c8f48eb6f6a3e9c774e888639e66). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestRunningImmersedBoundarySimulationsTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestRunningImmersedBoundarySimulationsTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
 ## Example showing how to create and run an immersed boundary simulation in Chaste
 
 We create a simple palisade of cells with a basement membrane, and see how to:
@@ -131,7 +131,14 @@ use `NoNumericalMethod` to delegate entirely to the cell population.
         simulator.SetOutputDirectory("TestImmersedBoundaryDemoTutorial");
         simulator.SetDt(dt);
         simulator.SetSamplingTimestepMultiple(10);
-        simulator.SetEndTime(100.0 * dt);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the palisade relax into
+a more realistic equilibrium shape, change this to `100.0 * dt`.**
+
+```cpp
+        double end_time = 30.0 * dt;
+        simulator.SetEndTime(end_time);
 ```
 
 All of the machinery for the immersed boundary method is handled in the following `SimulationModifier`.
@@ -158,10 +165,13 @@ handles the membrane elasticity forces.  These are created in a similar manner a
         p_cell_cell_force->SetSpringConst(1.0 * 1e6);
 ```
 
-Finally we call the `Solve` method on the simulation to run the simulation.
+Finally we call the `Solve` method on the simulation to run the simulation. (The check after
+`Solve()` is for test purposes only and is not part of this tutorial: it confirms that the
+simulation reached the requested end time.)
 
 ```cpp
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
     }
 };
 ```
@@ -212,7 +222,8 @@ public:
         simulator.SetOutputDirectory("TestImmersedBoundaryDemoTutorial");
         simulator.SetDt(dt);
         simulator.SetSamplingTimestepMultiple(10);
-        simulator.SetEndTime(100.0 * dt);
+        double end_time = 30.0 * dt;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(ImmersedBoundarySimulationModifier<2>, p_main_modifier);
         simulator.AddSimulationModifier(p_main_modifier);
@@ -227,6 +238,7 @@ public:
         p_cell_cell_force->SetSpringConst(1.0 * 1e6);
 
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
     }
 };
 ```

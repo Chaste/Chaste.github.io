@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestCreatingAndUsingANewCellPropertyTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingANewCellPropertyTutorial.hpp) at revision [83bed3b480a1](https://github.com/Chaste/Chaste/commit/83bed3b480a1a267d2ec5cbba96b5610f4f36571). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestCreatingAndUsingANewCellPropertyTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingANewCellPropertyTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
 ## An example showing how to create a new cell property and use it in a cell-based simulation
 
 ### Introduction
@@ -456,7 +456,14 @@ and set the output directory, output multiple, and end time.
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("TestOffLatticeSimulationWithMotileCellProperty");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(10.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `10.0`.**
+
+```cpp
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 ```
 
 We create a force law and pass it to the `OffLatticeSimulation`.
@@ -474,10 +481,14 @@ Now create a `MotiveForce` and pass it to the `OffLatticeSimulation`.
         simulator.AddForce(p_motive_force);
 ```
 
-To run the simulation, we call `Solve()`.
+To run the simulation, we call `Solve()`. (The checks after `Solve()` are for test purposes only and are
+not part of this tutorial: they confirm that the simulation reached the requested end time, and its cell
+count matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 86u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 };
 ```
@@ -693,7 +704,8 @@ public:
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("TestOffLatticeSimulationWithMotileCellProperty");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(10.0);
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(PathmanathanInteractionForce<2>, p_force);
         p_force->SetCutOffLength(1.5);
@@ -703,6 +715,8 @@ public:
         simulator.AddForce(p_motive_force);
 
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 86u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 };
 ```

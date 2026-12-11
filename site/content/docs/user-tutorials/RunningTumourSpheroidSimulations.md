@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestRunningTumourSpheroidSimulationsTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestRunningTumourSpheroidSimulationsTutorial.hpp) at revision [c2f221b9f5d2](https://github.com/Chaste/Chaste/commit/c2f221b9f5d201ced4372550c3f960eb24b95303). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestRunningTumourSpheroidSimulationsTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestRunningTumourSpheroidSimulationsTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
 ## An example showing how to run tumour spheroid simulations
 
 ### Introduction
@@ -235,7 +235,15 @@ We next set the output directory and end time.
 
 ```cpp
         simulator.SetOutputDirectory("SpheroidTutorial");
-        simulator.SetEndTime(1.0);
+        simulator.SetSamplingTimestepMultiple(12);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `1.0`.**
+
+```cpp
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 ```
 
 We must now create one or more force laws, which determine the mechanics of
@@ -256,10 +264,15 @@ on the spheroid boundary.
         simulator.AddForce(p_linear_force);
 ```
 
-We call `Solve()` on the simulator to run the simulation.
+We call `Solve()` on the simulator to run the simulation. (The checks after `Solve()` are for test
+purposes only and are not part of this tutorial: they confirm that the simulation reached the requested
+end time, and the oxygen concentration was solved for and passed to the cells.)
 
 ```cpp
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_LESS_THAN(0.0, cell_population.Begin()->GetCellData()->GetItem("oxygen"));
+        TS_ASSERT_LESS_THAN_EQUALS(cell_population.Begin()->GetCellData()->GetItem("oxygen"), 1.0);
     }
 };
 ```
@@ -345,13 +358,18 @@ public:
         simulator.AddSimulationModifier(p_pde_modifier);
 
         simulator.SetOutputDirectory("SpheroidTutorial");
-        simulator.SetEndTime(1.0);
+        simulator.SetSamplingTimestepMultiple(12);
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(LinearSpringForce<2>, p_linear_force);
         p_linear_force->SetCutOffLength(3);
         simulator.AddForce(p_linear_force);
 
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_LESS_THAN(0.0, cell_population.Begin()->GetCellData()->GetItem("oxygen"));
+        TS_ASSERT_LESS_THAN_EQUALS(cell_population.Begin()->GetCellData()->GetItem("oxygen"), 1.0);
     }
 };
 ```

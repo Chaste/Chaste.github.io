@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestCreatingAndUsingANewCellMutationStateTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingANewCellMutationStateTutorial.hpp) at revision [73397ee34484](https://github.com/Chaste/Chaste/commit/73397ee344848c22bbc593f8527a08be5918a1a2). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestCreatingAndUsingANewCellMutationStateTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingANewCellMutationStateTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
 ## An example showing how to create a new cell mutation state and use it in a cell-based simulation
 
 ### Introduction
@@ -272,7 +272,14 @@ and set the output directory, output multiple, and end time.
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("TestOffLatticeSimulationWithNewMutationState");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(10.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `10.0`.**
+
+```cpp
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 ```
 
 We create a force law and pass it to the `OffLatticeSimulation`.
@@ -283,10 +290,14 @@ We create a force law and pass it to the `OffLatticeSimulation`.
         simulator.AddForce(p_linear_force);
 ```
 
-To run the simulation, we call `Solve()`.
+To run the simulation, we call `Solve()`. (The checks after `Solve()` are for test purposes only and are
+not part of this tutorial: they confirm that the simulation reached the requested end time, and the
+mutant cells kept their mutation state.)
 
 ```cpp
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_LESS_THAN_EQUALS(2u, p_state->GetCellCount());
     }
 };
 ```
@@ -419,13 +430,16 @@ public:
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("TestOffLatticeSimulationWithNewMutationState");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(10.0);
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(LinearSpringForce<2>, p_linear_force);
         p_linear_force->SetCutOffLength(3);
         simulator.AddForce(p_linear_force);
 
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_LESS_THAN_EQUALS(2u, p_state->GetCellCount());
     }
 };
 ```

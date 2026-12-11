@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestRunningNodeBasedSimulationsTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestRunningNodeBasedSimulationsTutorial.hpp) at revision [83bed3b480a1](https://github.com/Chaste/Chaste/commit/83bed3b480a1a267d2ec5cbba96b5610f4f36571). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestRunningNodeBasedSimulationsTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestRunningNodeBasedSimulationsTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
 ## Examples showing how to create, run and visualize node-based simulations
 
 ### Introduction
@@ -141,7 +141,14 @@ and set the output directory, output multiple and end time.
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("NodeBasedMonolayer");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(10.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `10.0`.**
+
+```cpp
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 ```
 
 We now pass a force law to the simulation.
@@ -151,18 +158,14 @@ We now pass a force law to the simulation.
         simulator.AddForce(p_force);
 ```
 
-To run the simulation, we call `Solve()`.
+To run the simulation, we call `Solve()`. (The checks after `Solve()` are for test purposes only and are
+not part of this tutorial: they confirm that the simulation reached the requested end time, and its cell
+count matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
-```
-
-The next two lines are for test purposes only and are not part of this tutorial. If different simulation input parameters are being explored
-the lines should be removed.
-
-```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 8u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 10.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 ```
 
@@ -245,7 +248,14 @@ We then pass in the cell population into an `OffLatticeSimulation`,
         OffLatticeSimulation<3> simulator(cell_population);
         simulator.SetOutputDirectory("NodeBasedSpheroid");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(10.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `10.0`.**
+
+```cpp
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 ```
 
 Again we create a force law (this time with dimension 3), and pass it to the `OffLatticeSimulation`.
@@ -255,17 +265,14 @@ Again we create a force law (this time with dimension 3), and pass it to the `Of
         simulator.AddForce(p_force);
 ```
 
-To run the simulation, we call `Solve()`.
+To run the simulation, we call `Solve()`. (The checks after `Solve()` are for test purposes only and are
+not part of this tutorial: they confirm that the simulation reached the requested end time, and its cell
+count matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
-```
-
-The next two lines are for test purposes only and are not part of this tutorial.
-
-```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 8u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 10.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
 ```
 
 To avoid memory leaks, we conclude by deleting any pointers that we created in the test.
@@ -326,7 +333,14 @@ a radius of interaction.
         OffLatticeSimulation<3> simulator(cell_population);
         simulator.SetOutputDirectory("NodeBasedOnSphere");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(10.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `10.0`.**
+
+```cpp
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 ```
 
 As before, we create a linear spring force and pass it to the simulation object.
@@ -361,17 +375,14 @@ it to the `OffLatticeSimulation`.
         simulator.AddCellPopulationBoundaryCondition(p_boundary_condition);
 ```
 
-To run the simulation, we call `Solve()`.
+To run the simulation, we call `Solve()`. (The checks after `Solve()` are for test purposes only and are
+not part of this tutorial: they confirm that the simulation reached the requested end time, and its cell
+count matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
-```
-
-The next two lines are for test purposes only and are not part of this tutorial.
-
-```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 8u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 10.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
 ```
 
 To avoid memory leaks, we conclude by deleting any pointers that we created in the test.
@@ -431,15 +442,15 @@ public:
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("NodeBasedMonolayer");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(10.0);
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(PathmanathanInteractionForce<2>, p_force);
         simulator.AddForce(p_force);
 
         simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 8u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 10.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 
     void TestSpheroid()
@@ -465,15 +476,15 @@ public:
         OffLatticeSimulation<3> simulator(cell_population);
         simulator.SetOutputDirectory("NodeBasedSpheroid");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(10.0);
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(PathmanathanInteractionForce<3>, p_force);
         simulator.AddForce(p_force);
 
         simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 8u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 10.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
 
         for (unsigned i=0; i<nodes.size(); i++)
         {
@@ -504,7 +515,8 @@ public:
         OffLatticeSimulation<3> simulator(cell_population);
         simulator.SetOutputDirectory("NodeBasedOnSphere");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(10.0);
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(PathmanathanInteractionForce<3>, p_force);
         simulator.AddForce(p_force);
@@ -516,9 +528,8 @@ public:
         simulator.AddCellPopulationBoundaryCondition(p_boundary_condition);
 
         simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 8u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 10.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
 
         for (unsigned i=0; i<nodes.size(); i++)
         {

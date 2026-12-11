@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestCreatingAndUsingANewCellBasedSimulationModifierTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingANewCellBasedSimulationModifierTutorial.hpp) at revision [4f0dc1be9c55](https://github.com/Chaste/Chaste/commit/4f0dc1be9c550a9f510123eeaab78ba73e8f409b). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestCreatingAndUsingANewCellBasedSimulationModifierTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingANewCellBasedSimulationModifierTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
 ## An example showing how to create a new cell-based simulation modifier and use it in a simulation
 
 ### Introduction
@@ -230,7 +230,14 @@ to implement some random proliferation in the simulation.
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("TestOffLatticeSimulationWithCellHeightTrackingModifier");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(20.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `20.0`.**
+
+```cpp
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(SimpleLogarithmicRepulsionForce<2>, p_force);
         simulator.AddForce(p_force);
@@ -243,10 +250,15 @@ Finally, we add a `CellHeightTrackingModifier` to the simulation.
         simulator.AddSimulationModifier(p_modifier);
 ```
 
-To run the simulation, we call `Solve()`.
+To run the simulation, we call `Solve()`. (The checks after `Solve()` are for test purposes only and are
+not part of this tutorial: they confirm that the simulation reached the requested end time, and the
+modifier kept each cell's height up to date.)
 
 ```cpp
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_DELTA(cell_population.Begin()->GetCellData()->GetItem("height"),
+                        cell_population.GetLocationOfCellCentre(*cell_population.Begin())[1], 1e-10);
     }
 };
 ```
@@ -350,7 +362,8 @@ public:
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("TestOffLatticeSimulationWithCellHeightTrackingModifier");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(20.0);
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(SimpleLogarithmicRepulsionForce<2>, p_force);
         simulator.AddForce(p_force);
@@ -359,6 +372,9 @@ public:
         simulator.AddSimulationModifier(p_modifier);
 
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_DELTA(cell_population.Begin()->GetCellData()->GetItem("height"),
+                        cell_population.GetLocationOfCellCentre(*cell_population.Begin())[1], 1e-10);
     }
 };
 ```

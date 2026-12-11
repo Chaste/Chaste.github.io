@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestCellBasedDemoTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCellBasedDemoTutorial.hpp) at revision [4f0dc1be9c55](https://github.com/Chaste/Chaste/commit/4f0dc1be9c550a9f510123eeaab78ba73e8f409b). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestCellBasedDemoTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCellBasedDemoTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
 ## Examples showing how to create, run and cell-based simulations in Chaste
 
 ### Introduction
@@ -122,7 +122,14 @@ timestep), and end time.
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("CellBasedDemo1");
         simulator.SetSamplingTimestepMultiple(200);
-        simulator.SetEndTime(20.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `20.0`.**
+
+```cpp
+        double end_time = 1.0;
+        simulator.SetEndTime(end_time);
 ```
 
 To specify how cells move around, we create a "shared pointer" to a
@@ -142,20 +149,14 @@ between neighbouring cells.
         simulator.AddSimulationModifier(p_growth_modifier);
 ```
 
-Finally we call the `Solve` method on the simulation to run the simulation.
+Finally we call the `Solve` method on the simulation to run the simulation. (The checks after `Solve()`
+are for test purposes only and are not part of this tutorial: they confirm that the simulation reached
+the requested end time, and its cell count matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
-```
-
-The next two lines are for test purposes only and are not part of this tutorial.
-We are checking that we reached the end time of the simulation
-with the correct number of cells. If different simulation input parameters are being explored
-the lines should be removed.
-
-```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 16u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 20.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 ```
 
@@ -188,10 +189,10 @@ and passing this to a helper method `ConstructNodesWithoutMesh` along with a int
 that defines the connectivity in the mesh.
 
 ```cpp
-        HoneycombMeshGenerator generator(2, 2); //**Changed**//
-        boost::shared_ptr<MutableMesh<2,2> > p_generating_mesh = generator.GetMesh(); //**Changed**//
-        NodesOnlyMesh<2> mesh; //**Changed**//
-        mesh.ConstructNodesWithoutMesh(*p_generating_mesh, 1.5); //**Changed**//
+        HoneycombMeshGenerator generator(2, 2);
+        boost::shared_ptr<MutableMesh<2,2> > p_generating_mesh = generator.GetMesh();
+        NodesOnlyMesh<2> mesh;
+        mesh.ConstructNodesWithoutMesh(*p_generating_mesh, 1.5);
 ```
 
 We create the cells as before, only this time we need one cell per node.
@@ -200,13 +201,13 @@ We create the cells as before, only this time we need one cell per node.
         std::vector<CellPtr> cells;
         MAKE_PTR(TransitCellProliferativeType, p_transit_type);
         CellsGenerator<UniformG1GenerationalCellCycleModel, 2> cells_generator;
-        cells_generator.GenerateBasicRandom(cells, mesh.GetNumNodes(), p_transit_type); //**Changed**//
+        cells_generator.GenerateBasicRandom(cells, mesh.GetNumNodes(), p_transit_type);
 ```
 
 This time we create a `NodeBasedCellPopulation` as we are using a `NodesOnlyMesh`.
 
 ```cpp
-        NodeBasedCellPopulation<2> cell_population(mesh, cells);//**Changed**//
+        NodeBasedCellPopulation<2> cell_population(mesh, cells);
 ```
 
 We create an `OffLatticeSimulation` object as before, all we change is the output directory
@@ -214,15 +215,22 @@ and output results more often as a larger default timestep is used for these sim
 
 ```cpp
         OffLatticeSimulation<2> simulator(cell_population);
-        simulator.SetOutputDirectory("CellBasedDemo2"); //**Changed**//
-        simulator.SetSamplingTimestepMultiple(12); //**Changed**//
-        simulator.SetEndTime(20.0);
+        simulator.SetOutputDirectory("CellBasedDemo2");
+        simulator.SetSamplingTimestepMultiple(12);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `20.0`.**
+
+```cpp
+        double end_time = 1.0;
+        simulator.SetEndTime(end_time);
 ```
 
 We use a different `Force` which is suitable for node based simulations.
 
 ```cpp
-        MAKE_PTR(SimpleLogarithmicRepulsionForce<2>, p_force); //**Changed**//
+        MAKE_PTR(SimpleLogarithmicRepulsionForce<2>, p_force);
         simulator.AddForce(p_force);
 ```
 
@@ -232,23 +240,18 @@ Note that here the constructor for `RandomCellKiller` requires some arguments to
 `MAKE_PTR_ARGS` macro.
 
 ```cpp
-        MAKE_PTR_ARGS(RandomCellKiller<2>, p_cell_killer, (&cell_population, 0.01)); //**Changed**//
+        MAKE_PTR_ARGS(RandomCellKiller<2>, p_cell_killer, (&cell_population, 0.01));
         simulator.AddCellKiller(p_cell_killer);
 ```
 
-Again we call the `Solve` method on the simulation to run the simulation.
+Again we call the `Solve` method on the simulation to run the simulation. (The checks after `Solve()` are
+for test purposes only and are not part of this tutorial: they confirm that the simulation reached the
+requested end time, and its cell count matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
-```
-
-The next two lines are for test purposes only and are not part of this tutorial.
-Again, we are checking that we reached the end time of the simulation
-with the correct number of cells.
-
-```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 7u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 20.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 ```
 
@@ -274,7 +277,7 @@ This time we just create a `MutableMesh` and use that to specify the spatial loc
 
 ```cpp
         HoneycombMeshGenerator generator(2, 2);
-        boost::shared_ptr<MutableMesh<2,2> > p_mesh = generator.GetMesh();  //**Changed**//
+        boost::shared_ptr<MutableMesh<2,2> > p_mesh = generator.GetMesh();
 ```
 
 We create the same number of cells as the previous test.
@@ -289,7 +292,7 @@ We create the same number of cells as the previous test.
 This time we create a `MeshBasedCellPopulation` as we are using a `MutableMesh`.
 
 ```cpp
-        MeshBasedCellPopulation<2> cell_population(*p_mesh, cells); //**Changed**//
+        MeshBasedCellPopulation<2> cell_population(*p_mesh, cells);
 ```
 
 To view the results of this and the subsequent mesh based tutorials in Paraview it is necessary to explicitly
@@ -306,29 +309,33 @@ We create an `OffLatticeSimulation` object as before, all we change is the outpu
 
 ```cpp
         OffLatticeSimulation<2> simulator(cell_population);
-        simulator.SetOutputDirectory("CellBasedDemo3"); //**Changed**//
+        simulator.SetOutputDirectory("CellBasedDemo3");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(20.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `20.0`.**
+
+```cpp
+        double end_time = 1.0;
+        simulator.SetEndTime(end_time);
 ```
 
 We use a different `Force` which is suitable for mesh based simulations.
 
 ```cpp
-        MAKE_PTR(LinearSpringForce<2>, p_force); //**Changed**//
+        MAKE_PTR(LinearSpringForce<2>, p_force);
         simulator.AddForce(p_force);
 ```
 
-Again we call the `Solve` method on the simulation to run the simulation.
+Again we call the `Solve` method on the simulation to run the simulation. (The checks after `Solve()` are
+for test purposes only and are not part of this tutorial: they confirm that the simulation reached the
+requested end time, and its cell count matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
-```
-
-The next two lines are for test purposes only and are not part of this tutorial.
-
-```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 16u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 20.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 ```
 
@@ -351,7 +358,7 @@ Here we pass an extra argument to the `HoneycombMeshGenerator` which adds anothe
 nodes round the mesh, known as ghost nodes.
 
 ```cpp
-        HoneycombMeshGenerator generator(2, 2, 2); //**Changed**//
+        HoneycombMeshGenerator generator(2, 2, 2);
         boost::shared_ptr<MutableMesh<2,2> > p_mesh = generator.GetMesh();
 ```
 
@@ -360,18 +367,18 @@ using the method `GetCellLocationIndices`. We also use a different `CellCycleMod
 `TysonNovakCellCycleModel` which solves a coupled set of ODEs for each cell to calculate when each cell divides.
 
 ```cpp
-        std::vector<unsigned> location_indices = generator.GetCellLocationIndices();//**Changed**//
+        std::vector<unsigned> location_indices = generator.GetCellLocationIndices();
         std::vector<CellPtr> cells;
         MAKE_PTR(TransitCellProliferativeType, p_transit_type);
-        CellsGenerator<TysonNovakCellCycleModel, 2> cells_generator; //**Changed**//
-        cells_generator.GenerateBasicRandom(cells, location_indices.size(), p_transit_type); //**Changed**//
+        CellsGenerator<TysonNovakCellCycleModel, 2> cells_generator;
+        cells_generator.GenerateBasicRandom(cells, location_indices.size(), p_transit_type);
 ```
 
 This time we create a `MeshBasedCellPopulation` as we are using a `MutableMesh` and have ghost nodes.
 We also need to pass the indices of non ghost nodes as an extra argument.
 
 ```cpp
-        MeshBasedCellPopulationWithGhostNodes<2> cell_population(*p_mesh, cells, location_indices); //**Changed**//
+        MeshBasedCellPopulationWithGhostNodes<2> cell_population(*p_mesh, cells, location_indices);
 ```
 
 Again Paraview output is explicitly requested.
@@ -386,9 +393,17 @@ less time to keep cell numbers relatively small for this demo.
 
 ```cpp
         OffLatticeSimulation<2> simulator(cell_population);
-        simulator.SetOutputDirectory("CellBasedDemo4"); //**Changed**//
+        simulator.SetOutputDirectory("CellBasedDemo4");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(2.0); //**Changed**//
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `2.0`.** (Shorter than the other demos, since the
+Tyson-Novak cells proliferate quickly.)
+
+```cpp
+        double end_time = 0.2;
+        simulator.SetEndTime(end_time);
 ```
 
 We use the same `Force` as before and run the simulation in the same way.
@@ -396,14 +411,16 @@ We use the same `Force` as before and run the simulation in the same way.
 ```cpp
         MAKE_PTR(LinearSpringForce<2>, p_force);
         simulator.AddForce(p_force);
-        simulator.Solve();
 ```
 
-The next two lines are for test purposes only and are not part of this tutorial.
+The checks after `Solve()` are for test purposes only and are not part of this tutorial: they confirm
+that the simulation reached the requested end time, and its cell count matches the births and deaths it
+recorded.
 
 ```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 16u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 2.0, 1e-10);
+        simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 ```
 
@@ -424,8 +441,8 @@ We now want to impose periodic boundaries on the domain. To do this we create a 
 using a `CylindricalHoneycombMeshGenerator`.
 
 ```cpp
-        CylindricalHoneycombMeshGenerator generator(5, 2, 2); //**Changed**//
-        boost::shared_ptr<Cylindrical2dMesh> p_mesh = generator.GetCylindricalMesh(); //**Changed**//
+        CylindricalHoneycombMeshGenerator generator(5, 2, 2);
+        boost::shared_ptr<Cylindrical2dMesh> p_mesh = generator.GetCylindricalMesh();
 ```
 
 Again we create one cell for each non ghost node. Note that we have changed back to using a `UniformG1GenerationalCellCycleModel`.
@@ -434,7 +451,7 @@ Again we create one cell for each non ghost node. Note that we have changed back
         std::vector<unsigned> location_indices = generator.GetCellLocationIndices();
         std::vector<CellPtr> cells;
         MAKE_PTR(TransitCellProliferativeType, p_transit_type);
-        CellsGenerator<UniformG1GenerationalCellCycleModel, 2> cells_generator; //**Changed**//
+        CellsGenerator<UniformG1GenerationalCellCycleModel, 2> cells_generator;
         cells_generator.GenerateBasicRandom(cells, location_indices.size(), p_transit_type);
 ```
 
@@ -450,21 +467,29 @@ Again Paraview output is explicitly requested.
         cell_population.AddPopulationWriter<VoronoiDataWriter>();
 
         OffLatticeSimulation<2> simulator(cell_population);
-        simulator.SetOutputDirectory("CellBasedDemo5"); //**Changed**//
+        simulator.SetOutputDirectory("CellBasedDemo5");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(20.0); //**Changed**//
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `20.0`.**
+
+```cpp
+        double end_time = 1.0;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(LinearSpringForce<2>, p_force);
         simulator.AddForce(p_force);
-
-        simulator.Solve();
 ```
 
-The next two lines are for test purposes only and are not part of this tutorial.
+The checks after `Solve()` are for test purposes only and are not part of this tutorial: they confirm
+that the simulation reached the requested end time, and its cell count matches the births and deaths it
+recorded.
 
 ```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 29u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 20.0, 1e-10);
+        simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 10u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 ```
 
@@ -492,15 +517,22 @@ We make the same `Mesh`, `Cells`, `CellPopulation`,
         std::vector<CellPtr> cells;
         MAKE_PTR(StemCellProliferativeType, p_stem_type);
         CellsGenerator<UniformG1GenerationalCellCycleModel, 2> cells_generator;
-        cells_generator.GenerateBasicRandom(cells, location_indices.size(), p_stem_type); //**Changed**//
+        cells_generator.GenerateBasicRandom(cells, location_indices.size(), p_stem_type);
 
         MeshBasedCellPopulationWithGhostNodes<2> cell_population(*p_mesh, cells, location_indices);
         cell_population.AddPopulationWriter<VoronoiDataWriter>();
 
         OffLatticeSimulation<2> simulator(cell_population);
-        simulator.SetOutputDirectory("CellBasedDemo6"); //**Changed**//
+        simulator.SetOutputDirectory("CellBasedDemo6");
         simulator.SetSamplingTimestepMultiple(50);
-        simulator.SetEndTime(20.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `20.0`.**
+
+```cpp
+        double end_time = 1.0;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(LinearSpringForce<2>, p_force);
         simulator.AddForce(p_force);
@@ -517,17 +549,14 @@ Much like the `RandomCellKiller` earlier we pass arguments to the constructor (a
         simulator.AddCellPopulationBoundaryCondition(p_bc);
 ```
 
-Finally we call the `Solve` method as in all other simulations.
+Finally we call the `Solve` method as in all other simulations. (The checks after `Solve()` are for test
+purposes only and are not part of this tutorial: they confirm that the simulation reached the requested
+end time, and its cell count matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
-```
-
-The next two lines are for test purposes only and are not part of this tutorial.
-
-```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 23u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 20.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 10u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 ```
 
@@ -550,8 +579,8 @@ All the connectivity between lattice sites is defined by the `PottsMeshGenerator
 and there are arguments to make the domains periodic.
 
 ```cpp
-        PottsMeshGenerator<2> generator(20, 2, 4, 20, 2, 4); //**Changed**//
-        boost::shared_ptr<PottsMesh<2> > p_mesh = generator.GetMesh(); //**Changed**//
+        PottsMeshGenerator<2> generator(20, 2, 4, 20, 2, 4);
+        boost::shared_ptr<PottsMesh<2> > p_mesh = generator.GetMesh();
 ```
 
 We generate one cell for each element as in vertex based simulations.
@@ -567,7 +596,7 @@ As we have a `PottsMesh` we use a `PottsBasedCellPopulation`. Note here we also 
 "temperature" of the Potts simulation to make cells more motile.
 
 ```cpp
-        PottsBasedCellPopulation<2> cell_population(*p_mesh, cells);//**Changed**//
+        PottsBasedCellPopulation<2> cell_population(*p_mesh, cells);
         cell_population.SetTemperature(1.0);
 ```
 
@@ -576,9 +605,16 @@ way as an `OffLatticeSimulation` in the above examples. We also set some
 options on the simulation like output directory and end time.
 
 ```cpp
-        OnLatticeSimulation<2> simulator(cell_population);//**Changed**//
-        simulator.SetOutputDirectory("CellBasedDemo7"); //**Changed**//
-        simulator.SetEndTime(20.0);
+        OnLatticeSimulation<2> simulator(cell_population);
+        simulator.SetOutputDirectory("CellBasedDemo7");
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `20.0`.**
+
+```cpp
+        double end_time = 1.0;
+        simulator.SetEndTime(end_time);
 ```
 
 In order to specify how cells move around we create "shared pointers" to
@@ -586,12 +622,12 @@ In order to specify how cells move around we create "shared pointers" to
 This is analogous to `Forces` in earlier examples.
 
 ```cpp
-        MAKE_PTR(VolumeConstraintPottsUpdateRule<2>, p_volume_constraint_update_rule); //**Changed**//
-        simulator.AddUpdateRule(p_volume_constraint_update_rule); //**Changed**//
-        MAKE_PTR(SurfaceAreaConstraintPottsUpdateRule<2>, p_surface_area_update_rule); //**Changed**//
-        simulator.AddUpdateRule(p_surface_area_update_rule); //**Changed**//
-        MAKE_PTR(AdhesionPottsUpdateRule<2>, p_adhesion_update_rule); //**Changed**//
-        simulator.AddUpdateRule(p_adhesion_update_rule); //**Changed**//
+        MAKE_PTR(VolumeConstraintPottsUpdateRule<2>, p_volume_constraint_update_rule);
+        simulator.AddUpdateRule(p_volume_constraint_update_rule);
+        MAKE_PTR(SurfaceAreaConstraintPottsUpdateRule<2>, p_surface_area_update_rule);
+        simulator.AddUpdateRule(p_surface_area_update_rule);
+        MAKE_PTR(AdhesionPottsUpdateRule<2>, p_adhesion_update_rule);
+        simulator.AddUpdateRule(p_adhesion_update_rule);
 ```
 
 We can add `CellKillers` as before.
@@ -601,17 +637,14 @@ We can add `CellKillers` as before.
         simulator.AddCellKiller(p_cell_killer);
 ```
 
-Again we run the simulation by calling the `Solve` method.
+Again we run the simulation by calling the `Solve` method. (The checks after `Solve()` are for test
+purposes only and are not part of this tutorial: they confirm that the simulation reached the requested
+end time, and its cell count matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
-```
-
-The next two lines are for test purposes only and are not part of this tutorial.
-
-```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 16u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 20.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 };
 ```
@@ -672,7 +705,8 @@ public:
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("CellBasedDemo1");
         simulator.SetSamplingTimestepMultiple(200);
-        simulator.SetEndTime(20.0);
+        double end_time = 1.0;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(NagaiHondaForce<2>, p_force);
         simulator.AddForce(p_force);
@@ -681,107 +715,78 @@ public:
         simulator.AddSimulationModifier(p_growth_modifier);
 
         simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 16u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 20.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 
     void TestNodeBasedMonolayer()
     {
-        HoneycombMeshGenerator generator(2, 2); //**Changed**//
-        boost::shared_ptr<MutableMesh<2,2> > p_generating_mesh = generator.GetMesh(); //**Changed**//
-        NodesOnlyMesh<2> mesh; //**Changed**//
-        mesh.ConstructNodesWithoutMesh(*p_generating_mesh, 1.5); //**Changed**//
+        HoneycombMeshGenerator generator(2, 2);
+        boost::shared_ptr<MutableMesh<2,2> > p_generating_mesh = generator.GetMesh();
+        NodesOnlyMesh<2> mesh;
+        mesh.ConstructNodesWithoutMesh(*p_generating_mesh, 1.5);
 
         std::vector<CellPtr> cells;
         MAKE_PTR(TransitCellProliferativeType, p_transit_type);
         CellsGenerator<UniformG1GenerationalCellCycleModel, 2> cells_generator;
-        cells_generator.GenerateBasicRandom(cells, mesh.GetNumNodes(), p_transit_type); //**Changed**//
+        cells_generator.GenerateBasicRandom(cells, mesh.GetNumNodes(), p_transit_type);
 
-        NodeBasedCellPopulation<2> cell_population(mesh, cells);//**Changed**//
+        NodeBasedCellPopulation<2> cell_population(mesh, cells);
 
         OffLatticeSimulation<2> simulator(cell_population);
-        simulator.SetOutputDirectory("CellBasedDemo2"); //**Changed**//
-        simulator.SetSamplingTimestepMultiple(12); //**Changed**//
-        simulator.SetEndTime(20.0);
+        simulator.SetOutputDirectory("CellBasedDemo2");
+        simulator.SetSamplingTimestepMultiple(12);
+        double end_time = 1.0;
+        simulator.SetEndTime(end_time);
 
-        MAKE_PTR(SimpleLogarithmicRepulsionForce<2>, p_force); //**Changed**//
+        MAKE_PTR(SimpleLogarithmicRepulsionForce<2>, p_force);
         simulator.AddForce(p_force);
 
-        MAKE_PTR_ARGS(RandomCellKiller<2>, p_cell_killer, (&cell_population, 0.01)); //**Changed**//
+        MAKE_PTR_ARGS(RandomCellKiller<2>, p_cell_killer, (&cell_population, 0.01));
         simulator.AddCellKiller(p_cell_killer);
 
         simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 7u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 20.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 
     void TestMeshBasedMonolayer()
     {
         HoneycombMeshGenerator generator(2, 2);
-        boost::shared_ptr<MutableMesh<2,2> > p_mesh = generator.GetMesh();  //**Changed**//
+        boost::shared_ptr<MutableMesh<2,2> > p_mesh = generator.GetMesh();
 
         std::vector<CellPtr> cells;
         MAKE_PTR(TransitCellProliferativeType, p_transit_type);
         CellsGenerator<UniformG1GenerationalCellCycleModel, 2> cells_generator;
         cells_generator.GenerateBasicRandom(cells, p_mesh->GetNumNodes(), p_transit_type);
 
-        MeshBasedCellPopulation<2> cell_population(*p_mesh, cells); //**Changed**//
+        MeshBasedCellPopulation<2> cell_population(*p_mesh, cells);
 
         cell_population.AddPopulationWriter<VoronoiDataWriter>();
 
         OffLatticeSimulation<2> simulator(cell_population);
-        simulator.SetOutputDirectory("CellBasedDemo3"); //**Changed**//
+        simulator.SetOutputDirectory("CellBasedDemo3");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(20.0);
+        double end_time = 1.0;
+        simulator.SetEndTime(end_time);
 
-        MAKE_PTR(LinearSpringForce<2>, p_force); //**Changed**//
+        MAKE_PTR(LinearSpringForce<2>, p_force);
         simulator.AddForce(p_force);
 
         simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 16u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 20.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 
     void TestMeshBasedMonolayerWithGhostNodes()
     {
-        HoneycombMeshGenerator generator(2, 2, 2); //**Changed**//
+        HoneycombMeshGenerator generator(2, 2, 2);
         boost::shared_ptr<MutableMesh<2,2> > p_mesh = generator.GetMesh();
-
-        std::vector<unsigned> location_indices = generator.GetCellLocationIndices();//**Changed**//
-        std::vector<CellPtr> cells;
-        MAKE_PTR(TransitCellProliferativeType, p_transit_type);
-        CellsGenerator<TysonNovakCellCycleModel, 2> cells_generator; //**Changed**//
-        cells_generator.GenerateBasicRandom(cells, location_indices.size(), p_transit_type); //**Changed**//
-
-        MeshBasedCellPopulationWithGhostNodes<2> cell_population(*p_mesh, cells, location_indices); //**Changed**//
-
-        cell_population.AddPopulationWriter<VoronoiDataWriter>();
-
-        OffLatticeSimulation<2> simulator(cell_population);
-        simulator.SetOutputDirectory("CellBasedDemo4"); //**Changed**//
-        simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(2.0); //**Changed**//
-
-        MAKE_PTR(LinearSpringForce<2>, p_force);
-        simulator.AddForce(p_force);
-        simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 16u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 2.0, 1e-10);
-    }
-
-    void TestMeshBasedMonolayerPeriodic()
-    {
-        CylindricalHoneycombMeshGenerator generator(5, 2, 2); //**Changed**//
-        boost::shared_ptr<Cylindrical2dMesh> p_mesh = generator.GetCylindricalMesh(); //**Changed**//
 
         std::vector<unsigned> location_indices = generator.GetCellLocationIndices();
         std::vector<CellPtr> cells;
         MAKE_PTR(TransitCellProliferativeType, p_transit_type);
-        CellsGenerator<UniformG1GenerationalCellCycleModel, 2> cells_generator; //**Changed**//
+        CellsGenerator<TysonNovakCellCycleModel, 2> cells_generator;
         cells_generator.GenerateBasicRandom(cells, location_indices.size(), p_transit_type);
 
         MeshBasedCellPopulationWithGhostNodes<2> cell_population(*p_mesh, cells, location_indices);
@@ -789,17 +794,46 @@ public:
         cell_population.AddPopulationWriter<VoronoiDataWriter>();
 
         OffLatticeSimulation<2> simulator(cell_population);
-        simulator.SetOutputDirectory("CellBasedDemo5"); //**Changed**//
+        simulator.SetOutputDirectory("CellBasedDemo4");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(20.0); //**Changed**//
+        double end_time = 0.2;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(LinearSpringForce<2>, p_force);
         simulator.AddForce(p_force);
 
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
+    }
 
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 29u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 20.0, 1e-10);
+    void TestMeshBasedMonolayerPeriodic()
+    {
+        CylindricalHoneycombMeshGenerator generator(5, 2, 2);
+        boost::shared_ptr<Cylindrical2dMesh> p_mesh = generator.GetCylindricalMesh();
+
+        std::vector<unsigned> location_indices = generator.GetCellLocationIndices();
+        std::vector<CellPtr> cells;
+        MAKE_PTR(TransitCellProliferativeType, p_transit_type);
+        CellsGenerator<UniformG1GenerationalCellCycleModel, 2> cells_generator;
+        cells_generator.GenerateBasicRandom(cells, location_indices.size(), p_transit_type);
+
+        MeshBasedCellPopulationWithGhostNodes<2> cell_population(*p_mesh, cells, location_indices);
+
+        cell_population.AddPopulationWriter<VoronoiDataWriter>();
+
+        OffLatticeSimulation<2> simulator(cell_population);
+        simulator.SetOutputDirectory("CellBasedDemo5");
+        simulator.SetSamplingTimestepMultiple(12);
+        double end_time = 1.0;
+        simulator.SetEndTime(end_time);
+
+        MAKE_PTR(LinearSpringForce<2>, p_force);
+        simulator.AddForce(p_force);
+
+        simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 10u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 
     void TestMeshBasedMonolayerPeriodicSolidBottomBoundary()
@@ -811,15 +845,16 @@ public:
         std::vector<CellPtr> cells;
         MAKE_PTR(StemCellProliferativeType, p_stem_type);
         CellsGenerator<UniformG1GenerationalCellCycleModel, 2> cells_generator;
-        cells_generator.GenerateBasicRandom(cells, location_indices.size(), p_stem_type); //**Changed**//
+        cells_generator.GenerateBasicRandom(cells, location_indices.size(), p_stem_type);
 
         MeshBasedCellPopulationWithGhostNodes<2> cell_population(*p_mesh, cells, location_indices);
         cell_population.AddPopulationWriter<VoronoiDataWriter>();
 
         OffLatticeSimulation<2> simulator(cell_population);
-        simulator.SetOutputDirectory("CellBasedDemo6"); //**Changed**//
+        simulator.SetOutputDirectory("CellBasedDemo6");
         simulator.SetSamplingTimestepMultiple(50);
-        simulator.SetEndTime(20.0);
+        double end_time = 1.0;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(LinearSpringForce<2>, p_force);
         simulator.AddForce(p_force);
@@ -831,41 +866,40 @@ public:
         simulator.AddCellPopulationBoundaryCondition(p_bc);
 
         simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 23u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 20.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 10u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
     void TestPottsBasedMonolayer()
     {
-        PottsMeshGenerator<2> generator(20, 2, 4, 20, 2, 4); //**Changed**//
-        boost::shared_ptr<PottsMesh<2> > p_mesh = generator.GetMesh(); //**Changed**//
+        PottsMeshGenerator<2> generator(20, 2, 4, 20, 2, 4);
+        boost::shared_ptr<PottsMesh<2> > p_mesh = generator.GetMesh();
 
         std::vector<CellPtr> cells;
         MAKE_PTR(TransitCellProliferativeType, p_transit_type);
         CellsGenerator<UniformG1GenerationalCellCycleModel, 2> cells_generator;
         cells_generator.GenerateBasicRandom(cells, p_mesh->GetNumElements(), p_transit_type);
 
-        PottsBasedCellPopulation<2> cell_population(*p_mesh, cells);//**Changed**//
+        PottsBasedCellPopulation<2> cell_population(*p_mesh, cells);
         cell_population.SetTemperature(1.0);
 
-        OnLatticeSimulation<2> simulator(cell_population);//**Changed**//
-        simulator.SetOutputDirectory("CellBasedDemo7"); //**Changed**//
-        simulator.SetEndTime(20.0);
+        OnLatticeSimulation<2> simulator(cell_population);
+        simulator.SetOutputDirectory("CellBasedDemo7");
+        double end_time = 1.0;
+        simulator.SetEndTime(end_time);
 
-        MAKE_PTR(VolumeConstraintPottsUpdateRule<2>, p_volume_constraint_update_rule); //**Changed**//
-        simulator.AddUpdateRule(p_volume_constraint_update_rule); //**Changed**//
-        MAKE_PTR(SurfaceAreaConstraintPottsUpdateRule<2>, p_surface_area_update_rule); //**Changed**//
-        simulator.AddUpdateRule(p_surface_area_update_rule); //**Changed**//
-        MAKE_PTR(AdhesionPottsUpdateRule<2>, p_adhesion_update_rule); //**Changed**//
-        simulator.AddUpdateRule(p_adhesion_update_rule); //**Changed**//
+        MAKE_PTR(VolumeConstraintPottsUpdateRule<2>, p_volume_constraint_update_rule);
+        simulator.AddUpdateRule(p_volume_constraint_update_rule);
+        MAKE_PTR(SurfaceAreaConstraintPottsUpdateRule<2>, p_surface_area_update_rule);
+        simulator.AddUpdateRule(p_surface_area_update_rule);
+        MAKE_PTR(AdhesionPottsUpdateRule<2>, p_adhesion_update_rule);
+        simulator.AddUpdateRule(p_adhesion_update_rule);
 
         MAKE_PTR_ARGS(RandomCellKiller<2>, p_cell_killer, (&cell_population, 0.01));
         simulator.AddCellKiller(p_cell_killer);
 
         simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 16u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 20.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 };
 ```

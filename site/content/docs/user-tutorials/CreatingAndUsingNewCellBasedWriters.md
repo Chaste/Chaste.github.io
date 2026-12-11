@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestCreatingAndUsingNewCellBasedWritersTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingNewCellBasedWritersTutorial.hpp) at revision [83bed3b480a1](https://github.com/Chaste/Chaste/commit/83bed3b480a1a267d2ec5cbba96b5610f4f36571). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestCreatingAndUsingNewCellBasedWritersTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingNewCellBasedWritersTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
 ## An example showing how to create a new cell writer and use it in a cell-based simulation
 
 ### Introduction
@@ -248,10 +248,20 @@ and set the output directory, output multiple, and end time.
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("TestOffLatticeSimulationWithMotileCellPropertyAndWriters");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(10.0);
 ```
 
-Next we create a force law and pass it to the `OffLatticeSimulation`, and call `Solve()` to run the simulation.
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `10.0`.**
+
+```cpp
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
+```
+
+Next we create a force law and pass it to the `OffLatticeSimulation`, and call `Solve()` to run the
+simulation. (The checks after `Solve()` are for test purposes only and are not part of this tutorial:
+they confirm that the simulation reached the requested end time, and the new writer produced its output
+file.)
 
 ```cpp
         MAKE_PTR(PathmanathanInteractionForce<2>, p_force);
@@ -259,6 +269,10 @@ Next we create a force law and pass it to the `OffLatticeSimulation`, and call `
         simulator.AddForce(p_force);
 
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        FileFinder motility_file("TestOffLatticeSimulationWithMotileCellPropertyAndWriters/results_from_time_0/"
+                                 "cellmotilityresults.dat", RelativeTo::ChasteTestOutput);
+        TS_ASSERT(motility_file.IsFile());
     }
 };
 ```
@@ -417,13 +431,18 @@ public:
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("TestOffLatticeSimulationWithMotileCellPropertyAndWriters");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(10.0);
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(PathmanathanInteractionForce<2>, p_force);
         p_force->SetCutOffLength(1.5);
         simulator.AddForce(p_force);
 
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        FileFinder motility_file("TestOffLatticeSimulationWithMotileCellPropertyAndWriters/results_from_time_0/"
+                                 "cellmotilityresults.dat", RelativeTo::ChasteTestOutput);
+        TS_ASSERT(motility_file.IsFile());
     }
 };
 ```

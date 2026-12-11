@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestRunningVertexBasedSimulationsTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestRunningVertexBasedSimulationsTutorial.hpp) at revision [7fa8a1fe59f6](https://github.com/Chaste/Chaste/commit/7fa8a1fe59f6d98cbf1cb5cc25a5f4c0fd6f1198). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestRunningVertexBasedSimulationsTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestRunningVertexBasedSimulationsTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
 ## Examples showing how to create, run and visualize vertex-based simulations
 
 ### Introduction
@@ -147,7 +147,14 @@ and set the output directory and end time.
 ```cpp
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("VertexBasedMonolayer");
-        simulator.SetEndTime(1.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `1.0`.**
+
+```cpp
+        double end_time = 0.2;
+        simulator.SetEndTime(end_time);
 ```
 
 For longer simulations, we may not want to output the results
@@ -184,18 +191,14 @@ and update them in each time step to model growth, we add a `SimpleTargetAreaMod
         simulator.AddSimulationModifier(p_growth_modifier);
 ```
 
-To run the simulation, we call `Solve()`.
+To run the simulation, we call `Solve()`. (The checks after `Solve()` are for test purposes only and are
+not part of this tutorial: they confirm that the simulation reached the requested end time, and its cell
+count matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
-```
-
-The next two lines are for test purposes only and are not part of this tutorial. If different simulation input parameters are being explored
-the lines should be removed.
-
-```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 1.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 ```
 
@@ -251,7 +254,14 @@ and set the output directory, output multiple and end time.
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("VertexBasedPeriodicMonolayer");
         simulator.SetSamplingTimestepMultiple(50);
-        simulator.SetEndTime(1.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `1.0`.**
+
+```cpp
+        double end_time = 0.2;
+        simulator.SetEndTime(end_time);
 ```
 
 We now make a pointer to an appropriate force and pass it to the
@@ -317,17 +327,14 @@ and normal to the plane) and pass it to the `OffLatticeSimulation`.
         simulator.AddCellKiller(p_killer);
 ```
 
-To run the simulation, we call `Solve()`.
+To run the simulation, we call `Solve()`. (The checks after `Solve()` are for test purposes only and are
+not part of this tutorial: they confirm that the simulation reached the requested end time, and its cell
+count matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
-```
-
-The next two lines are for test purposes only and are not part of this tutorial.
-
-```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 12u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 1.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 16u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 };
 ```
@@ -377,7 +384,8 @@ public:
 
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("VertexBasedMonolayer");
-        simulator.SetEndTime(1.0);
+        double end_time = 0.2;
+        simulator.SetEndTime(end_time);
 
         simulator.SetSamplingTimestepMultiple(50);
 
@@ -388,9 +396,8 @@ public:
         simulator.AddSimulationModifier(p_growth_modifier);
 
         simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 1.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 
     void TestPeriodicMonolayer()
@@ -408,7 +415,8 @@ public:
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("VertexBasedPeriodicMonolayer");
         simulator.SetSamplingTimestepMultiple(50);
-        simulator.SetEndTime(1.0);
+        double end_time = 0.2;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(NagaiHondaForce<2>, p_force);
         simulator.AddForce(p_force);
@@ -428,9 +436,8 @@ public:
         simulator.AddCellKiller(p_killer);
 
         simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 12u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 1.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 16u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 };
 ```

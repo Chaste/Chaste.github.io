@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestVisualizingWithParaviewTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestVisualizingWithParaviewTutorial.hpp) at revision [e0d751c9ffdc](https://github.com/Chaste/Chaste/commit/e0d751c9ffdcc24257265702cfe6c33e0efe5cb1). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestVisualizingWithParaviewTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestVisualizingWithParaviewTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
 ## Examples showing how to visualize simulations in Paraview
 
 ### Introduction
@@ -122,7 +122,14 @@ and set the output directory and end time.
 ```cpp
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("Test2DMeshBasedMonolayerSimulationForVisualizing");
-        simulator.SetEndTime(1.0);
+```
+
+We use a short `end_time` here to keep automated testing fast, which still produces several `.vtu`
+output frames. **To generate a fuller Paraview animation, change this to `1.0`.**
+
+```cpp
+        double end_time = 0.1;
+        simulator.SetEndTime(end_time);
 ```
 
 We create a force law and pass it to the `OffLatticeSimulation`.
@@ -133,20 +140,16 @@ We create a force law and pass it to the `OffLatticeSimulation`.
         simulator.AddForce(p_linear_force);
 ```
 
-To run the simulation, we call `Solve()`.
+To run the simulation, we call `Solve()`. (The checks after `Solve()` are for test purposes only and are
+not part of this tutorial: they confirm that the simulation reached the requested end time and wrote the
+VTK output for Paraview.)
 
 ```cpp
         simulator.Solve();
-```
-
-The next two lines are for test purposes only and are not part of this tutorial.
-We are checking that we reached the end time of the simulation
-with the correct number of cells. If different simulation input parameters are being explored
-the lines should be removed.
-
-```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 108u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 1.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        FileFinder vtk_file("Test2DMeshBasedMonolayerSimulationForVisualizing/results_from_time_0/results.pvd",
+                            RelativeTo::ChasteTestOutput);
+        TS_ASSERT(vtk_file.IsFile());
     }
 ```
 
@@ -198,23 +201,29 @@ in the x direction.
 
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("Test2DPeriodicMeshBasedMonolayerSimulationForVisualizing");
-        simulator.SetEndTime(1.0);
+```
+
+We use a short `end_time` here to keep automated testing fast, which still produces several `.vtu`
+output frames. **To generate a fuller Paraview animation, change this to `1.0`.**
+
+```cpp
+        double end_time = 0.1;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(LinearSpringForce<2>, p_linear_force);
         p_linear_force->SetCutOffLength(1.5);
         simulator.AddForce(p_linear_force);
-
-        simulator.Solve();
 ```
 
-The next two lines are for test purposes only and are not part of this tutorial.
-We are checking that we reached the end time of the simulation
-with the correct number of cells. If different simulation input parameters are being explored
-the lines should be removed.
+The checks after `Solve()` are for test purposes only and are not part of this tutorial: they confirm
+that the simulation reached the requested end time and wrote the VTK output for Paraview.
 
 ```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 108u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 1.0, 1e-10);
+        simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        FileFinder vtk_file("Test2DPeriodicMeshBasedMonolayerSimulationForVisualizing/results_from_time_0/results.pvd",
+                            RelativeTo::ChasteTestOutput);
+        TS_ASSERT(vtk_file.IsFile());
     }
 ```
 
@@ -261,22 +270,29 @@ We set up the simulation in much the same way as above, except now using a `Node
 
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("Test2DNodeBasedMonolayerSimulationForVisualizing");
-        simulator.SetEndTime(1.0);
+```
+
+We use a short `end_time` here to keep automated testing fast, which still produces several `.vtu`
+output frames. **To generate a fuller Paraview animation, change this to `1.0`.**
+
+```cpp
+        double end_time = 0.1;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(PathmanathanInteractionForce<2>, p_force);
         p_force->SetCutOffLength(1.5);
         simulator.AddForce(p_force);
-
-        simulator.Solve();
 ```
 
-The next two lines are for test purposes only and are not part of this tutorial.
-We are checking that we reached the end time of the simulation
-with the correct number of cells.
+The checks after `Solve()` are for test purposes only and are not part of this tutorial: they confirm
+that the simulation reached the requested end time and wrote the VTK output for Paraview.
 
 ```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 108u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 1.0, 1e-10);
+        simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        FileFinder vtk_file("Test2DNodeBasedMonolayerSimulationForVisualizing/results_from_time_0/results.pvd",
+                            RelativeTo::ChasteTestOutput);
+        TS_ASSERT(vtk_file.IsFile());
     }
 ```
 
@@ -320,7 +336,14 @@ and set the output directory and end time.
 ```cpp
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("Test2DVertexMonolayerSimulationForVisualizing");
-        simulator.SetEndTime(0.1);
+```
+
+We use a short `end_time` here to keep automated testing fast, which still produces several `.vtu`
+output frames. **To generate a fuller Paraview animation, change this to `0.1`.**
+
+```cpp
+        double end_time = 0.02;
+        simulator.SetEndTime(end_time);
 ```
 
 We create a force law and pass it to the `OffLatticeSimulation`.
@@ -338,19 +361,16 @@ The target area modifier assigns target areas to cells throughout the simulation
         simulator.AddSimulationModifier(p_growth_modifier);
 ```
 
-To run the simulation, we call `Solve()`.
+To run the simulation, we call `Solve()`. (The checks after `Solve()` are for test purposes only and are
+not part of this tutorial: they confirm that the simulation reached the requested end time and wrote the
+VTK output for Paraview.)
 
 ```cpp
         simulator.Solve();
-```
-
-The next two lines are for test purposes only and are not part of this tutorial.
-We are checking that we reached the end time of the simulation
-with the correct number of cells.
-
-```cpp
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 84u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 0.1, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        FileFinder vtk_file("Test2DVertexMonolayerSimulationForVisualizing/results_from_time_0/results.pvd",
+                            RelativeTo::ChasteTestOutput);
+        TS_ASSERT(vtk_file.IsFile());
     }
 };
 ```
@@ -408,16 +428,18 @@ public:
 
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("Test2DMeshBasedMonolayerSimulationForVisualizing");
-        simulator.SetEndTime(1.0);
+        double end_time = 0.1;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(LinearSpringForce<2>, p_linear_force);
         p_linear_force->SetCutOffLength(1.5);
         simulator.AddForce(p_linear_force);
 
         simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 108u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 1.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        FileFinder vtk_file("Test2DMeshBasedMonolayerSimulationForVisualizing/results_from_time_0/results.pvd",
+                            RelativeTo::ChasteTestOutput);
+        TS_ASSERT(vtk_file.IsFile());
     }
 
     void Test2DPeriodicMeshBasedMonolayerSimulationForVisualizing()
@@ -438,16 +460,18 @@ public:
 
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("Test2DPeriodicMeshBasedMonolayerSimulationForVisualizing");
-        simulator.SetEndTime(1.0);
+        double end_time = 0.1;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(LinearSpringForce<2>, p_linear_force);
         p_linear_force->SetCutOffLength(1.5);
         simulator.AddForce(p_linear_force);
 
         simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 108u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 1.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        FileFinder vtk_file("Test2DPeriodicMeshBasedMonolayerSimulationForVisualizing/results_from_time_0/results.pvd",
+                            RelativeTo::ChasteTestOutput);
+        TS_ASSERT(vtk_file.IsFile());
     }
 
     void Test2DNodeBasedMonolayerSimulationForVisualizing()
@@ -467,16 +491,18 @@ public:
 
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("Test2DNodeBasedMonolayerSimulationForVisualizing");
-        simulator.SetEndTime(1.0);
+        double end_time = 0.1;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(PathmanathanInteractionForce<2>, p_force);
         p_force->SetCutOffLength(1.5);
         simulator.AddForce(p_force);
 
         simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 108u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 1.0, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        FileFinder vtk_file("Test2DNodeBasedMonolayerSimulationForVisualizing/results_from_time_0/results.pvd",
+                            RelativeTo::ChasteTestOutput);
+        TS_ASSERT(vtk_file.IsFile());
     }
 
     void Test2DVertexBasedMonolayerSimulationForVisualizing()
@@ -492,7 +518,8 @@ public:
 
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("Test2DVertexMonolayerSimulationForVisualizing");
-        simulator.SetEndTime(0.1);
+        double end_time = 0.02;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(NagaiHondaForce<2>, p_nagai_honda_force);
         simulator.AddForce(p_nagai_honda_force);
@@ -501,9 +528,10 @@ public:
         simulator.AddSimulationModifier(p_growth_modifier);
 
         simulator.Solve();
-
-        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 84u);
-        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), 0.1, 1e-10);
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        FileFinder vtk_file("Test2DVertexMonolayerSimulationForVisualizing/results_from_time_0/results.pvd",
+                            RelativeTo::ChasteTestOutput);
+        TS_ASSERT(vtk_file.IsFile());
     }
 };
 ```

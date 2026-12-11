@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestRunningContactInhibitionSimulationsTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestRunningContactInhibitionSimulationsTutorial.hpp) at revision [73397ee34484](https://github.com/Chaste/Chaste/commit/73397ee344848c22bbc593f8527a08be5918a1a2). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestRunningContactInhibitionSimulationsTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestRunningContactInhibitionSimulationsTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
 ## An example showing how to use a contact inhibition cell cycle model and volume tracking simulation modifier
 
 ### Introduction
@@ -175,7 +175,15 @@ Here we create a simulation as before. We also set up the output directory, the 
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("TestContactInhibitionInBox");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(20.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the cells become
+contact-inhibited (they turn dark blue once their volume drops below the critical size, as
+described below), change this to `20.0`.**
+
+```cpp
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 ```
 
 Then, we define the modifier class, which automatically updates the volumes of the cells in `CellData` and passes it to the simulation.
@@ -238,10 +246,14 @@ Finally we impose a wall at y<2.5:
         simulator.AddCellPopulationBoundaryCondition(p_bc4);
 ```
 
-To run the simulation, we call `Solve()`.
+To run the simulation, we call `Solve()`. (The checks after `Solve()` are for test purposes only and are
+not part of this tutorial: they confirm that the simulation reached the requested end time, and its cell
+count matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 9u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 ```
 
@@ -324,7 +336,14 @@ Here we create a simulation as before. We also set up the output directory, the 
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("TestContactInhibitionTumourInBox");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(20.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the healthy cells become
+contact-inhibited while the tumour cells keep dividing, change this to `20.0`.**
+
+```cpp
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 ```
 
 Then, we define the modifier class, which automatically updates the volumes of the cells in `CellData` and passes it to the simulation.
@@ -370,10 +389,14 @@ As in the previous test, we trap the cells in the square domain [0,2.5]x[0,2.5]:
         simulator.AddCellPopulationBoundaryCondition(p_bc4);
 ```
 
-Finally, to run the simulation, we call `Solve()`.
+Finally, to run the simulation, we call `Solve()`. (The checks after `Solve()` are for test purposes only
+and are not part of this tutorial: they confirm that the simulation reached the requested end time, and
+its cell count matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 9u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 ```
 
@@ -432,7 +455,14 @@ Here we create a simulation as before. We also set up the output directory, the 
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("TestVertexContactInhibition");
         simulator.SetSamplingTimestepMultiple(50);
-        simulator.SetEndTime(10.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the healthy cells become
+contact-inhibited towards the centre of the monolayer, change this to `10.0`.**
+
+```cpp
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 ```
 
 Then, we define the modifier class, which automatically updates the volumes of the cells in `CellData` and passes it to the simulation.
@@ -458,10 +488,14 @@ to the simulator.
         simulator.AddSimulationModifier(p_growth_modifier);
 ```
 
-To run the simulation, we call `Solve()`.
+To run the simulation, we call `Solve()`. (The checks after `Solve()` are for test purposes only and are
+not part of this tutorial: they confirm that the simulation reached the requested end time, and its cell
+count matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 };
 ```
@@ -543,7 +577,8 @@ public:
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("TestContactInhibitionInBox");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(20.0);
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(VolumeTrackingModifier<2>, p_modifier);
         simulator.AddSimulationModifier(p_modifier);
@@ -573,6 +608,8 @@ public:
         simulator.AddCellPopulationBoundaryCondition(p_bc4);
 
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 9u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
     void TestContactInhibitionInBoxWithMutants()
     {
@@ -617,7 +654,8 @@ public:
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("TestContactInhibitionTumourInBox");
         simulator.SetSamplingTimestepMultiple(12);
-        simulator.SetEndTime(20.0);
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(VolumeTrackingModifier<2>, p_modifier);
         simulator.AddSimulationModifier(p_modifier);
@@ -650,6 +688,8 @@ public:
         simulator.AddCellPopulationBoundaryCondition(p_bc4);
 
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 9u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
     void TestContactInhibitionWithVertex()
     {
@@ -679,7 +719,8 @@ public:
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("TestVertexContactInhibition");
         simulator.SetSamplingTimestepMultiple(50);
-        simulator.SetEndTime(10.0);
+        double end_time = 0.3;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(VolumeTrackingModifier<2>, p_modifier);
         simulator.AddSimulationModifier(p_modifier);
@@ -691,6 +732,8 @@ public:
         simulator.AddSimulationModifier(p_growth_modifier);
 
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 4u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 };
 ```

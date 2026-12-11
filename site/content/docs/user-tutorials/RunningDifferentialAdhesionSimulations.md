@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestRunningDifferentialAdhesionSimulationsTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestRunningDifferentialAdhesionSimulationsTutorial.hpp) at revision [7fa8a1fe59f6](https://github.com/Chaste/Chaste/commit/7fa8a1fe59f6d98cbf1cb5cc25a5f4c0fd6f1198). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestRunningDifferentialAdhesionSimulationsTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestRunningDifferentialAdhesionSimulationsTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
 ## An example showing how to simulate cell sorting due to differential adhesion in a vertex-based model
 
 ### Introduction
@@ -129,7 +129,14 @@ We can make the simulation run for longer to see more cell sorting by increasing
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("TestVertexBasedDifferentialAdhesionSimulation");
         simulator.SetSamplingTimestepMultiple(10);
-        simulator.SetEndTime(1.0);
+```
+
+We use a short `end_time` here to keep automated testing fast. **To see the simulation run for
+a more realistic duration, change this to `1.0`.**
+
+```cpp
+        double end_time = 0.1;
+        simulator.SetEndTime(end_time);
 ```
 
 Next we create the differential adhesion force law. This builds upon the model of Nagai, Honda and co-workers
@@ -153,10 +160,14 @@ aggregate over time.
         simulator.AddForce(p_force);
 ```
 
-Finally, we run the simulation.
+Finally, we run the simulation. (The checks after `Solve()` are for test purposes only and are not part
+of this tutorial: they confirm that the simulation reached the requested end time, and its cell count
+matches the births and deaths it recorded.)
 
 ```cpp
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 25u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 };
 ```
@@ -226,7 +237,8 @@ public:
         OffLatticeSimulation<2> simulator(cell_population);
         simulator.SetOutputDirectory("TestVertexBasedDifferentialAdhesionSimulation");
         simulator.SetSamplingTimestepMultiple(10);
-        simulator.SetEndTime(1.0);
+        double end_time = 0.1;
+        simulator.SetEndTime(end_time);
 
         MAKE_PTR(NagaiHondaDifferentialAdhesionForce<2>, p_force);
         p_force->SetNagaiHondaDeformationEnergyParameter(55.0);
@@ -239,6 +251,8 @@ public:
         simulator.AddForce(p_force);
 
         simulator.Solve();
+        TS_ASSERT_DELTA(SimulationTime::Instance()->GetTime(), end_time, 1e-10);
+        TS_ASSERT_EQUALS(cell_population.GetNumRealCells(), 25u + simulator.GetNumBirths() - simulator.GetNumDeaths());
     }
 };
 ```
