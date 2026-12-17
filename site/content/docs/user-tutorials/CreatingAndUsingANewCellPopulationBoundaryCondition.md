@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestCreatingAndUsingANewCellPopulationBoundaryConditionTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingANewCellPopulationBoundaryConditionTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestCreatingAndUsingANewCellPopulationBoundaryConditionTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingANewCellPopulationBoundaryConditionTutorial.hpp) at revision [822a697edd26](https://github.com/Chaste/Chaste/commit/822a697edd26e3327ab87c3ad79144307a278668). Note that the code is given in full at the bottom of the page.
 ## An example showing how to create and use a new cell population boundary condition
 
 ### Introduction
@@ -283,7 +283,7 @@ condition, in a similar way to previous cell-based Chaste tutorials:
             std::ofstream ofs(archive_filename.c_str());
             boost::archive::text_oarchive output_arch(ofs);
 
-            AbstractCellPopulationBoundaryCondition<2>* const p_bc = new MyBoundaryCondition(NULL);
+            AbstractCellPopulationBoundaryCondition<2>* const p_bc = new MyBoundaryCondition(nullptr);
             output_arch << p_bc;
             delete p_bc;
         }
@@ -528,7 +528,7 @@ public:
             std::ofstream ofs(archive_filename.c_str());
             boost::archive::text_oarchive output_arch(ofs);
 
-            AbstractCellPopulationBoundaryCondition<2>* const p_bc = new MyBoundaryCondition(NULL);
+            AbstractCellPopulationBoundaryCondition<2>* const p_bc = new MyBoundaryCondition(nullptr);
             output_arch << p_bc;
             delete p_bc;
         }

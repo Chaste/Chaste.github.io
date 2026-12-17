@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestDynamicVentilationTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/lung/test/tutorials/TestDynamicVentilationTutorial.hpp) at revision [7fa8a1fe59f6](https://github.com/Chaste/Chaste/commit/7fa8a1fe59f6d98cbf1cb5cc25a5f4c0fd6f1198). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestDynamicVentilationTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/lung/test/tutorials/TestDynamicVentilationTutorial.hpp) at revision [f521c93a04ce](https://github.com/Chaste/Chaste/commit/f521c93a04cecfca2b9498a0202ba89cd9859724). Note that the code is given in full at the bottom of the page.
 ## An example showing how to simulate ventilation over a full breathing cycle.
 
 In this tutorial we demonstrate the use of !DynamicVentilationProblem to simulate breathing over a
@@ -68,7 +68,7 @@ The user must create, configure and return an Acinar model. The created
 model is subsequently used in the ventilation simulation.
 
 ```cpp
-    virtual AbstractAcinarUnit* CreateAcinarUnitForNode(Node<3>* pNode)
+    [[nodiscard]] virtual AbstractAcinarUnit* CreateAcinarUnitForNode(Node<3>* pNode)
     {
 ```
 
@@ -276,7 +276,7 @@ public:
                                                       mFrequency(frequency)
     {}
 
-    virtual AbstractAcinarUnit* CreateAcinarUnitForNode(Node<3>* pNode)
+    [[nodiscard]] virtual AbstractAcinarUnit* CreateAcinarUnitForNode(Node<3>* pNode)
     {
         SimpleBalloonAcinarUnit* p_acinus = new SimpleBalloonAcinarUnit;
 

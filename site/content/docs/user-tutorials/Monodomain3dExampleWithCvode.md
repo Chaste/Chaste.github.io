@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestMonodomain3dExampleWithCvodeTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/heart/test/tutorials/TestMonodomain3dExampleWithCvodeTutorial.hpp) at revision [41b8f1b4add0](https://github.com/Chaste/Chaste/commit/41b8f1b4add07b02b0cb05bf43e6b44958454c3b). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestMonodomain3dExampleWithCvodeTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/heart/test/tutorials/TestMonodomain3dExampleWithCvodeTutorial.hpp) at revision [f521c93a04ce](https://github.com/Chaste/Chaste/commit/f521c93a04cecfca2b9498a0202ba89cd9859724). Note that the code is given in full at the bottom of the page.
 ## 3D monodomain example using CVODE for ODE solution
 
 This tutorial is based on [Monodomain 3D Example](../monodomain3dexample/) except this time we will
@@ -66,7 +66,7 @@ The following method definition changes to return an `AbstractCvodeCell`
 instead of an `AbstractCardiacCell`.
 
 ```cpp
-    AbstractCvodeCell* CreateCardiacCellForTissueNode(Node<3>* pNode)
+    [[nodiscard]] AbstractCvodeCell* CreateCardiacCellForTissueNode(Node<3>* pNode)
     {
         AbstractCvodeCell* p_cell;
 ```
@@ -204,7 +204,7 @@ public:
     {
     }
 
-    AbstractCvodeCell* CreateCardiacCellForTissueNode(Node<3>* pNode)
+    [[nodiscard]] AbstractCvodeCell* CreateCardiacCellForTissueNode(Node<3>* pNode)
     {
         AbstractCvodeCell* p_cell;
         boost::shared_ptr<AbstractIvpOdeSolver> p_empty_solver;

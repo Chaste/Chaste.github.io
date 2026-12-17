@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestAnotherCardiacElectroMechanicsTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/heart/test/tutorials/TestAnotherCardiacElectroMechanicsTutorial.hpp) at revision [fde6e8899967](https://github.com/Chaste/Chaste/commit/fde6e8899967b5dc77ad82873a01b3d949b09ff8). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestAnotherCardiacElectroMechanicsTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/heart/test/tutorials/TestAnotherCardiacElectroMechanicsTutorial.hpp) at revision [f521c93a04ce](https://github.com/Chaste/Chaste/commit/f521c93a04cecfca2b9498a0202ba89cd9859724). Note that the code is given in full at the bottom of the page.
 ## Cardiac Electro-mechanical Problems (cont.)
 
 It is worth running this test suite with `build=GccOpt_ndebug`
@@ -42,7 +42,7 @@ public:
     {
     }
 
-    AbstractCardiacCell* CreateCardiacCellForTissueNode(Node<2>* pNode)
+    [[nodiscard]] AbstractCardiacCell* CreateCardiacCellForTissueNode(Node<2>* pNode)
     {
         double x = pNode->rGetLocation()[0];
         double y = pNode->rGetLocation()[1];
@@ -429,7 +429,7 @@ public:
     {
     }
 
-    AbstractCardiacCell* CreateCardiacCellForTissueNode(Node<2>* pNode)
+    [[nodiscard]] AbstractCardiacCell* CreateCardiacCellForTissueNode(Node<2>* pNode)
     {
         double x = pNode->rGetLocation()[0];
         double y = pNode->rGetLocation()[1];

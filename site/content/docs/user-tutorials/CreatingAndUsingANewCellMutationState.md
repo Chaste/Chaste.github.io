@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestCreatingAndUsingANewCellMutationStateTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingANewCellMutationStateTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestCreatingAndUsingANewCellMutationStateTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingANewCellMutationStateTutorial.hpp) at revision [822a697edd26](https://github.com/Chaste/Chaste/commit/822a697edd26e3327ab87c3ad79144307a278668). Note that the code is given in full at the bottom of the page.
 ## An example showing how to create a new cell mutation state and use it in a cell-based simulation
 
 ### Introduction
@@ -205,7 +205,7 @@ test archiving can be found at [Boost Serialization Guide](/docs/user-guides/boo
             TS_ASSERT_EQUALS(p_arch_state->GetCellCount(), 1u);
 
             P53GainOfFunctionCellMutationState* p_real_state = dynamic_cast<P53GainOfFunctionCellMutationState*>(p_arch_state);
-            TS_ASSERT(p_real_state != NULL);
+            TS_ASSERT(p_real_state != nullptr);
             TS_ASSERT_EQUALS(p_real_state->GetColour(), 5u);
 
             delete p_arch_state;
@@ -402,7 +402,7 @@ public:
             TS_ASSERT_EQUALS(p_arch_state->GetCellCount(), 1u);
 
             P53GainOfFunctionCellMutationState* p_real_state = dynamic_cast<P53GainOfFunctionCellMutationState*>(p_arch_state);
-            TS_ASSERT(p_real_state != NULL);
+            TS_ASSERT(p_real_state != nullptr);
             TS_ASSERT_EQUALS(p_real_state->GetColour(), 5u);
 
             delete p_arch_state;

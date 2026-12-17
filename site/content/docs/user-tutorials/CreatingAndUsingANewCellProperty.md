@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestCreatingAndUsingANewCellPropertyTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingANewCellPropertyTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestCreatingAndUsingANewCellPropertyTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingANewCellPropertyTutorial.hpp) at revision [822a697edd26](https://github.com/Chaste/Chaste/commit/822a697edd26e3327ab87c3ad79144307a278668). Note that the code is given in full at the bottom of the page.
 ## An example showing how to create a new cell property and use it in a cell-based simulation
 
 ### Introduction
@@ -338,7 +338,7 @@ test archiving can be found at [Boost Serialization Guide](/docs/user-guides/boo
             TS_ASSERT_EQUALS(p_arch_property->GetCellCount(), 1u);
 
             MotileCellProperty* p_real_property = dynamic_cast<MotileCellProperty*>(p_arch_property);
-            TS_ASSERT(p_real_property != NULL);
+            TS_ASSERT(p_real_property != nullptr);
             TS_ASSERT_EQUALS(p_real_property->GetColour(), 7u);
 
             delete p_arch_property;
@@ -414,7 +414,7 @@ We then add the property `MotileCellProperty` to a random selection of the cells
                 collection.AddProperty(p_label);
             }
 
-            CellPtr p_cell(new Cell(p_state, p_model, NULL, false, collection));
+            CellPtr p_cell(new Cell(p_state, p_model, nullptr, false, collection));
             p_cell->SetCellProliferativeType(p_diff_type);
 ```
 
@@ -654,7 +654,7 @@ public:
             TS_ASSERT_EQUALS(p_arch_property->GetCellCount(), 1u);
 
             MotileCellProperty* p_real_property = dynamic_cast<MotileCellProperty*>(p_arch_property);
-            TS_ASSERT(p_real_property != NULL);
+            TS_ASSERT(p_real_property != nullptr);
             TS_ASSERT_EQUALS(p_real_property->GetColour(), 7u);
 
             delete p_arch_property;
@@ -686,7 +686,7 @@ public:
                 collection.AddProperty(p_label);
             }
 
-            CellPtr p_cell(new Cell(p_state, p_model, NULL, false, collection));
+            CellPtr p_cell(new Cell(p_state, p_model, nullptr, false, collection));
             p_cell->SetCellProliferativeType(p_diff_type);
 
             double birth_time = - RandomNumberGenerator::Instance()->ranf() *

@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestCreatingAndUsingANewSrnModelTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingANewSrnModelTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestCreatingAndUsingANewSrnModelTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingANewSrnModelTutorial.hpp) at revision [822a697edd26](https://github.com/Chaste/Chaste/commit/822a697edd26e3327ab87c3ad79144307a278668). Note that the code is given in full at the bottom of the page.
 ## An example showing how to create a new subcellular reaction network (SRN) model and use it in a cell-based simulation.
 
 ### Introduction
@@ -223,7 +223,7 @@ builder method to create new copies of the SRN model. We call
 the (protected) copy constructor which creates a copy of the cell cycle model.
 
 ```cpp
-    AbstractSrnModel* CreateSrnModel()
+    [[nodiscard]] AbstractSrnModel* CreateSrnModel()
     {
         return new MySrnModel(*this);
     }
@@ -722,7 +722,7 @@ public:
         assert(mpOdeSolver->IsSetUp());
     }
 
-    AbstractSrnModel* CreateSrnModel()
+    [[nodiscard]] AbstractSrnModel* CreateSrnModel()
     {
         return new MySrnModel(*this);
     }

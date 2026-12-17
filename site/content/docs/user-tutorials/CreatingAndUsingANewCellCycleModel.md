@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestCreatingAndUsingANewCellCycleModelTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingANewCellCycleModelTutorial.hpp) at revision [b0504eaff3ed](https://github.com/Chaste/Chaste/commit/b0504eaff3ed341d8727aa9f35dc57e09cf9048e). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestCreatingAndUsingANewCellCycleModelTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/cell_based/test/tutorial/TestCreatingAndUsingANewCellCycleModelTutorial.hpp) at revision [822a697edd26](https://github.com/Chaste/Chaste/commit/822a697edd26e3327ab87c3ad79144307a278668). Note that the code is given in full at the bottom of the page.
 ## An example showing how to create a new cell-cycle model and use it in a cell-based simulation
 
 ### Introduction
@@ -123,7 +123,7 @@ As we will access the cell type of the cell associated with this cell
 cycle model, we should assert that this cell exists.
 
 ```cpp
-        assert(mpCell != NULL);
+        assert(mpCell != nullptr);
 ```
 
 We now set the G1 duration based on cell type. For stem and transit cells, we use the `RandomNumberGenerator`
@@ -187,7 +187,7 @@ the new cell-cycle model; this occurs when the associated cell has called its
 `Divide()` method.
 
 ```cpp
-    AbstractCellCycleModel* CreateCellCycleModel()
+    [[nodiscard]] AbstractCellCycleModel* CreateCellCycleModel()
     {
         MyCellCycleModel* p_model = new MyCellCycleModel();
 
@@ -578,7 +578,7 @@ private:
 
     void SetG1Duration()
     {
-        assert(mpCell != NULL);
+        assert(mpCell != nullptr);
 
         double uniform_random_number = RandomNumberGenerator::Instance()->ranf();
 
@@ -605,7 +605,7 @@ public:
     MyCellCycleModel()
     {}
 
-    AbstractCellCycleModel* CreateCellCycleModel()
+    [[nodiscard]] AbstractCellCycleModel* CreateCellCycleModel()
     {
         MyCellCycleModel* p_model = new MyCellCycleModel();
 

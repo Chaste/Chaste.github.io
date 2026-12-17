@@ -5,7 +5,7 @@ draft: false
 images: []
 toc: true
 ---
-This tutorial is automatically generated from [TestMonodomain3dRabbitHeartTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/heart/test/tutorials/TestMonodomain3dRabbitHeartTutorial.hpp) at revision [b2f91df949cc](https://github.com/Chaste/Chaste/commit/b2f91df949cca6d42525d586d5e0b63dafb1d748). Note that the code is given in full at the bottom of the page.
+This tutorial is automatically generated from [TestMonodomain3dRabbitHeartTutorial.hpp](https://github.com/Chaste/Chaste/blob/develop/heart/test/tutorials/TestMonodomain3dRabbitHeartTutorial.hpp) at revision [f521c93a04ce](https://github.com/Chaste/Chaste/commit/f521c93a04cecfca2b9498a0202ba89cd9859724). Note that the code is given in full at the bottom of the page.
 ## 3D monodomain rabbit heart example
 
 This tutorial runs a simulation on a whole rabbit heart mesh. Note that this
@@ -45,7 +45,7 @@ public:
     {
     }
 
-    AbstractCardiacCell* CreateCardiacCellForTissueNode(Node<3>* pNode)
+    [[nodiscard]] AbstractCardiacCell* CreateCardiacCellForTissueNode(Node<3>* pNode)
     {
         double z = pNode->rGetLocation()[2];
 
@@ -195,7 +195,7 @@ public:
     {
     }
 
-    AbstractCardiacCell* CreateCardiacCellForTissueNode(Node<3>* pNode)
+    [[nodiscard]] AbstractCardiacCell* CreateCardiacCellForTissueNode(Node<3>* pNode)
     {
         double z = pNode->rGetLocation()[2];
 
